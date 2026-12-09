@@ -1,0 +1,16 @@
+{
+  "entityCap": 30,
+  "pickupAtCap": "discard",
+  "poweredChance": 0.08,
+  "maxSpawnPerTick": 4,
+  "placementAttempts": 6,
+  "spawnInset": 16,
+  "minPlayerDistance": 80,
+  "samples": [
+    { "t": 0, "perSecond": 0.4, "count": 1 },
+    { "t": 90, "perSecond": 0.8, "count": 1 },
+    { "t": 240, "perSecond": 1.4, "count": 2 },
+    { "t": 480, "perSecond": 2.2, "count": 2 },
+    { "t": 780, "perSecond": 3, "count": 3 }
+  ]
+}

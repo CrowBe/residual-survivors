@@ -1,0 +1,168 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "/three/build/three.module.js"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <script type="module">
+      import * as THREE from 'three';
+      import { GLTFLoader } from '/three/examples/jsm/loaders/GLTFLoader.js';
+
+      function downscale(source, outputPx, alphaCutoff) {
+        const canvas = document.createElement('canvas');
+        canvas.width = outputPx;
+        canvas.height = outputPx;
+        const ctx = canvas.getContext('2d');
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(source, 0, 0, outputPx, outputPx);
+        const image = ctx.getImageData(0, 0, outputPx, outputPx);
+        let opaque = 0;
+        for (let i = 0; i < image.data.length; i += 4) {
+          const alpha = image.data[i + 3];
+          if (alpha < alphaCutoff) {
+            image.data[i] = 0;
+            image.data[i + 1] = 0;
+            image.data[i + 2] = 0;
+            image.data[i + 3] = 0;
+          } else {
+            image.data[i + 3] = 255;
+            opaque += 1;
+          }
+        }
+        ctx.putImageData(image, 0, 0);
+        return { url: canvas.toDataURL('image/png'), opaque };
+      }
+
+      window.__renderGlb = async function renderGlb(options) {
+        const canvas = document.createElement('canvas');
+        const renderer = new THREE.WebGLRenderer({
+          canvas,
+          alpha: true,
+          antialias: false,
+          preserveDrawingBuffer: true,
+        });
+        renderer.setSize(options.renderPx, options.renderPx, false);
+        renderer.setClearColor(options.clearColour, 0);
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
+        const scene = new THREE.Scene();
+        scene.add(new THREE.AmbientLight(options.lightColour, options.ambient));
+        const sun = new THREE.DirectionalLight(options.lightColour, options.directional);
+        const lightElev = (options.lightElevDeg * Math.PI) / options.halfTurnDegrees;
+        const lightYaw = (options.lightYawDeg * Math.PI) / options.halfTurnDegrees;
+        sun.position.set(
+          Math.cos(lightElev) * Math.sin(lightYaw),
+          Math.sin(lightElev),
+          Math.cos(lightElev) * Math.cos(lightYaw),
+        );
+        scene.add(sun);
+        const gltf = await new Promise((resolve, reject) => {
+          new GLTFLoader().load(options.url, resolve, undefined, reject);
+        });
+        const root = gltf.scene;
+        scene.add(root);
+        const clip = gltf.animations[0];
+        const mixer = clip ? new THREE.AnimationMixer(root) : null;
+        if (mixer && clip) {
+          const action = mixer.clipAction(clip);
+          action.play();
+          mixer.setTime(0);
+        }
+        root.updateMatrixWorld(true);
+        const box = new THREE.Box3().setFromObject(root);
+        if (box.isEmpty()) throw new Error('empty bounds');
+        const center = box.getCenter(new THREE.Vector3());
+        const size = box.getSize(new THREE.Vector3());
+        const radius = Math.max(size.x, size.y, size.z) * 0.5 * options.padding;
+        const dist = radius * options.cameraFit + 1;
+        const elev = (options.elevationDeg * Math.PI) / options.halfTurnDegrees;
+        const yaw = (options.yawDeg * Math.PI) / options.halfTurnDegrees;
+        const camera = new THREE.OrthographicCamera(-radius, radius, radius, -radius, options.camera.near, dist * options.camera.far);
+        camera.position.set(
+          center.x + Math.cos(elev) * Math.sin(yaw) * dist,
+          center.y + Math.sin(elev) * dist,
+          center.z + Math.cos(elev) * Math.cos(yaw) * dist,
+        );
+        camera.lookAt(center);
+        camera.updateProjectionMatrix();
+        let hips = null;
+        root.traverse((obj) => {
+          if (!hips && obj.name && obj.name.includes('Hips')) hips = obj;
+        });
+        const frames = [];
+        const fractions = options.fractions.length > 0 ? options.fractions : [0];
+        const locked = center.clone();
+        let lockX = 0;
+        let lockZ = 0;
+        for (const fraction of fractions) {
+          root.position.set(0, 0, 0);
+          if (mixer && clip) mixer.setTime(clip.duration * fraction);
+          if (options.lockHipXZ && hips) {
+            if (fraction === fractions[0]) {
+              lockX = hips.position.x;
+              lockZ = hips.position.z;
+            }
+            hips.position.x = lockX;
+            hips.position.z = lockZ;
+          }
+          root.updateMatrixWorld(true);
+          root.traverse((obj) => {
+            if (obj.isSkinnedMesh) obj.skeleton.update();
+          });
+          if (options.recenter) {
+            const frameBox = new THREE.Box3().setFromObject(root);
+            const frameCenter = frameBox.getCenter(new THREE.Vector3());
+            root.position.copy(locked).sub(frameCenter);
+            root.updateMatrixWorld(true);
+          }
+          renderer.render(scene, camera);
+          frames.push(downscale(canvas, options.outputPx, options.alphaCutoff));
+        }
+        renderer.dispose();
+        return frames;
+      };
+
+      window.__crop = async function crop(options) {
+        const image = await new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = () => reject(new Error('image failed'));
+          img.src = options.url;
+        });
+        const canvas = document.createElement('canvas');
+        canvas.width = options.sw;
+        canvas.height = options.sh;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(image, options.x, options.y, options.sw, options.sh, 0, 0, options.sw, options.sh);
+        return downscale(canvas, options.outputPx, options.alphaCutoff);
+      };
+
+      window.__silhouette = function silhouette(options) {
+        const canvas = document.createElement('canvas');
+        const px = options.outputPx;
+        const shape = options.proportions;
+        canvas.width = px;
+        canvas.height = px;
+        const ctx = canvas.getContext('2d');
+        ctx.imageSmoothingEnabled = false;
+        ctx.clearRect(0, 0, px, px);
+        ctx.fillStyle = options.body;
+        ctx.beginPath();
+        ctx.ellipse(px / 2, px * shape.bodyCentreY, px * shape.bodyRadiusX, px * shape.bodyRadiusY, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = options.mark;
+        ctx.fillRect(px * shape.markX, px * shape.markY, px * shape.markSize, px * shape.markSize);
+        ctx.fillRect(px * shape.mark2X, px * shape.markY, px * shape.markSize, px * shape.markSize);
+        return downscale(canvas, px, 1);
+      };
+
+      window.__ready = true;
+    </script>
+  </body>
+</html>

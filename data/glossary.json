@@ -1,0 +1,336 @@
+{
+  "sourceRepo": "https://github.com/CrowBe/VerbEndings",
+  "sourceSha": "eea26b6f102fb1388e981f5efad7fd9497a79dd0",
+  "sourcePath": "GLOSSARY.md",
+  "terms": [
+    {
+      "term": "Adaptive Containment Laboratory",
+      "definition": "Adaptive Containment Laboratory — tests survival against contained creatures and failed predecessors."
+    },
+    {
+      "term": "Adverb",
+      "definition": "An Adverb is the unsanctioned modifier a Residual develops itself after surviving long enough. It modifies every action the Residual performs, including ordinary movement, attacks and an assumed Verb."
+    },
+    {
+      "term": "Applied Attrition Laboratory",
+      "definition": "Applied Attrition Laboratory — tests how long a Subject holds its form in an unstable environment."
+    },
+    {
+      "term": "Assignment Deck",
+      "definition": "The Assignment Deck is the elevated annular hub used for Verb Selection, Pair Drafts and Result Announcements."
+    },
+    {
+      "term": "Assumption",
+      "definition": "Assumption is a Residual taking the Verb of a Subject it Destabilises. An assumed Verb is always taken, never self-developed."
+    },
+    {
+      "term": "Base Expression Cost",
+      "definition": "An Expression Cost is the Stability consumed by an Expression. Each Verb has a configurable Base Expression Cost, identical whether the Subject is Paired or Self-Chained."
+    },
+    {
+      "term": "Blob",
+      "definition": "Blob is the Researcher's sole affectionate colloquialism for a Subject."
+    },
+    {
+      "term": "Central Core",
+      "definition": "The Central Core contains the Semantic Engine's physical infrastructure and primary machinery."
+    },
+    {
+      "term": "Chain Severance",
+      "definition": "Chain Severance is a Verb Chain ending early because a Partner is Eliminated during an Experiment."
+    },
+    {
+      "term": "Competitive Stress Laboratory",
+      "definition": "Competitive Stress Laboratory — measures dominance, displacement and resilience."
+    },
+    {
+      "term": "Compound",
+      "definition": "The Compound is the complete faceted hemispherical facility."
+    },
+    {
+      "term": "Creature",
+      "definition": "Creature is the generic term used in Experiment Briefs before their identity is revealed."
+    },
+    {
+      "term": "Critical Stability",
+      "definition": "Critical Stability is single-digit Stability. It receives strong visual and audio deformation cues, but no additional movement or power penalty by default."
+    },
+    {
+      "term": "Destabilisation",
+      "definition": "Destabilisation is the physical failure state reached at zero Stability."
+    },
+    {
+      "term": "Dispensing Line",
+      "definition": "The Dispensing Line is the overhead conveyor and tube system carrying Subjects from the Assignment Deck."
+    },
+    {
+      "term": "Disposal",
+      "definition": "`Health`, `hit points`, `damage`, `alive`, `death` and `killed` are not canonical UI or narrative terms. Disposal is reserved for the hidden fate of failed earlier Droplets."
+    },
+    {
+      "term": "Drop",
+      "definition": "The Drop is the playable entry sequence: Release (the Player-controlled moment a Subject exits its tube), steerable descent, then Landing (arrival on the Test Floor)."
+    },
+    {
+      "term": "Elimination",
+      "definition": "Elimination is removal from the active Experiment or Collapse."
+    },
+    {
+      "term": "Enemy",
+      "definition": "Enemy and hostile describe gameplay relationships only."
+    },
+    {
+      "term": "Experiment",
+      "definition": "Each Round contains one scored Experiment."
+    },
+    {
+      "term": "Experiment Brief",
+      "definition": "An Experiment Brief is the player-facing explanation of the selected Protocol before Laboratory Entry."
+    },
+    {
+      "term": "Experiment Protocol",
+      "definition": "An Experiment Protocol is the authored ruleset defining objectives, hazards, scoring and completion conditions for an Experiment."
+    },
+    {
+      "term": "Express",
+      "definition": "Verb Expression is a Subject intentionally manifesting its Verb. Express is the canonical action: \"The Subject Expresses GROW.\""
+    },
+    {
+      "term": "Expression Cooldown",
+      "definition": "Each Expression starts the Verb's configurable Expression Cooldown before the Subject can Express again."
+    },
+    {
+      "term": "Expression Cost",
+      "definition": "An Expression Cost is the Stability consumed by an Expression. Each Verb has a configurable Base Expression Cost, identical whether the Subject is Paired or Self-Chained."
+    },
+    {
+      "term": "Finale",
+      "definition": "`Pair Score`, `team score`, `ladder` and `Sudden Death` are not domain terms. Finale may be descriptive prose, but is not a lifecycle state."
+    },
+    {
+      "term": "First Place",
+      "definition": "First Place is the highest individual Trial Score after Round Three."
+    },
+    {
+      "term": "Impact",
+      "definition": "An Impact is an external force or hazard capable of reducing Stability to zero."
+    },
+    {
+      "term": "Laboratory",
+      "definition": "A Laboratory is one of the three named experimental environments."
+    },
+    {
+      "term": "Laboratory Entry",
+      "definition": "Laboratory Entry is the Round phase before the Experiment."
+    },
+    {
+      "term": "Landing",
+      "definition": "The Drop is the playable entry sequence: Release (the Player-controlled moment a Subject exits its tube), steerable descent, then Landing (arrival on the Test Floor)."
+    },
+    {
+      "term": "Match",
+      "definition": "Match is not a domain term."
+    },
+    {
+      "term": "Material",
+      "definition": "Capitalised Material always means this substrate resource. Lower-case \"material\" is reserved for surface and rendering description and never refers to the resource."
+    },
+    {
+      "term": "Objective",
+      "definition": "An Objective is a concrete task established by the Protocol."
+    },
+    {
+      "term": "Overdrive",
+      "definition": "Overdrive is the solo operating state available only to a Self-Chain and to every surviving Subject during the Collapse."
+    },
+    {
+      "term": "Pair",
+      "definition": "A Pair is the temporary grouping of two Subjects for one Round, formed when one Subject chooses another during the Pair Draft."
+    },
+    {
+      "term": "Pair Draft",
+      "definition": "1. Pair Draft"
+    },
+    {
+      "term": "Partner",
+      "definition": "Each Subject in a Pair is the other's Partner."
+    },
+    {
+      "term": "Player",
+      "definition": "A Player is the human or network participant."
+    },
+    {
+      "term": "Recall",
+      "definition": "Recall is the post-Experiment return to the Assignment Deck: the Dispensing Line reverses pressure and floor collection apertures pull Subjects into the shared tube network before presentation returns to the Assignment Deck."
+    },
+    {
+      "term": "Release",
+      "definition": "The Drop is the playable entry sequence: Release (the Player-controlled moment a Subject exits its tube), steerable descent, then Landing (arrival on the Test Floor)."
+    },
+    {
+      "term": "Researcher",
+      "definition": "The Researcher is one specific older Scientific Researcher assigned to the cohort and subordinate to the Semantic Engine. They sincerely follow instructions, explain procedures and provide the Trial's human voice."
+    },
+    {
+      "term": "Residual",
+      "definition": "A Residual is a previous-generation Droplet that survived disposal and now inhabits the Compound."
+    },
+    {
+      "term": "Restabilisation",
+      "definition": "Restabilisation restores Stability where an effect permits it. Restabilisation can never raise Stability above baseline."
+    },
+    {
+      "term": "Result Announcement",
+      "definition": "A Result Announcement is the Semantic Engine's formal presentation of Round Score and Trial Ranking."
+    },
+    {
+      "term": "Round Score",
+      "definition": "Round Score is the score owned by one Subject for one Round, including rewards shared through its Verb Chain."
+    },
+    {
+      "term": "Rounds",
+      "definition": "A Trial contains exactly three Rounds."
+    },
+    {
+      "term": "SURVIVE",
+      "definition": "The Collapse is the tie-break endgame: if two or more Subjects tie for First Place after Round Three, the Semantic Engine issues SURVIVE, all Pairs dissolve and all survivors enter Overdrive."
+    },
+    {
+      "term": "Sector",
+      "definition": "Sector is limited to literal radial geometry or streaming boundaries."
+    },
+    {
+      "term": "Self-Chain",
+      "definition": "A Self-Chain is the single-Subject Verb Chain used when an odd roster leaves one Subject without a Partner."
+    },
+    {
+      "term": "Semantic Adaptation Droplet (SAD)",
+      "definition": "Semantic Adaptation Droplet (SAD) is the facility's formal classification for the adaptive substrate from which a Subject originates."
+    },
+    {
+      "term": "Semantic Engine",
+      "definition": "The Semantic Engine is the authoritative facility system. It selects Experiment Protocols, issues Experiment Briefs, records scores, presents Result Announcements and issues `SURVIVE`."
+    },
+    {
+      "term": "Separator Spine",
+      "definition": "A Separator Spine is a non-zero-width radial structure between neighbouring Laboratories. It belongs to the Compound rather than either Test Floor and contains observation, utility, shutter, and connective infrastructure."
+    },
+    {
+      "term": "Service Route",
+      "definition": "A Service Route is a normally sealed corridor through a Separator Spine or around the Compound perimeter. Service Routes become playable only during an authored transition such as the Collapse."
+    },
+    {
+      "term": "Severance Loss",
+      "definition": "Severance Loss is the Stability Loss a Subject suffers when Chain Severance takes its Partner's Verb away. It is a configurable balance value applied once per Severance."
+    },
+    {
+      "term": "Stabilisation Rate",
+      "definition": "Stabilisation Rate is the small, always-on Restabilisation every Subject receives, expressed as a percentage of baseline Stability."
+    },
+    {
+      "term": "Stability",
+      "definition": "Stability is a Subject's current capacity to maintain its form and is the visible gameplay resource. Every Subject uses the same baseline Stability."
+    },
+    {
+      "term": "Stability Loss",
+      "definition": "Stability Loss is a reduction caused by an Impact, hazard or Protocol-specific effect."
+    },
+    {
+      "term": "Subject",
+      "definition": "A Subject is the living playable entity controlled by a Player during a Trial."
+    },
+    {
+      "term": "Swarm",
+      "definition": "Swarm describes group behaviour or encounter shape, not a species."
+    },
+    {
+      "term": "Synergy Coefficient",
+      "definition": "A Synergy Coefficient expresses compatibility between those Verbs and may modify shared effects and scoring."
+    },
+    {
+      "term": "Test Floor",
+      "definition": "The Test Floor is the continuous playable area within a Laboratory."
+    },
+    {
+      "term": "The Collapse",
+      "definition": "The Collapse is the tie-break endgame: if two or more Subjects tie for First Place after Round Three, the Semantic Engine issues SURVIVE, all Pairs dissolve and all survivors enter Overdrive."
+    },
+    {
+      "term": "Thematic Moment",
+      "definition": "A Thematic Moment is an optional post-announcement narrative beat delivered through dialogue, an environmental event or a short staged sequence."
+    },
+    {
+      "term": "Trial",
+      "definition": "A Trial is one complete game session."
+    },
+    {
+      "term": "Trial Ranking",
+      "definition": "Trial Ranking orders Subjects by Trial Score after a Result Announcement."
+    },
+    {
+      "term": "Trial Score",
+      "definition": "Trial Score is that Subject's cumulative score across all three Rounds."
+    },
+    {
+      "term": "Trial Winner",
+      "definition": "The Trial Winner is the sole Subject in First Place after Round Three, or the last surviving Subject of the Collapse."
+    },
+    {
+      "term": "Ultimate Lexical Trial Programme",
+      "definition": "The Ultimate Lexical Trial Programme is the ongoing institutional programme."
+    },
+    {
+      "term": "Verb",
+      "definition": "A Verb is a single-word capability issued by the Semantic Engine and always written in capitals: GROW, BURN, FREEZE."
+    },
+    {
+      "term": "Verb Chain",
+      "definition": "A Verb Chain is the gameplay bond formed from the Pair's two Verbs."
+    },
+    {
+      "term": "Verb Effect",
+      "definition": "A Verb Effect is the resulting physical state or behaviour."
+    },
+    {
+      "term": "Verb Expression",
+      "definition": "Verb Expression is a Subject intentionally manifesting its Verb. Express is the canonical action: \"The Subject Expresses GROW.\""
+    },
+    {
+      "term": "Verb Selection",
+      "definition": "*Verb Selection — each Subject claiming its unique Verb — occurs once at the start of a Trial. Each Round then follows this lifecycle:"
+    },
+    {
+      "term": "Zone",
+      "definition": "Zone is limited to generic spatial triggers in technical discussion."
+    },
+    {
+      "term": "absorbs",
+      "definition": "Material is the substrate resource a Subject absorbs to Restabilise, and the only such resource."
+    },
+    {
+      "term": "dispensed",
+      "definition": "Material has two sources: it is shed on Impact by a Residual or Subject, and it is dispensed by the Semantic Engine as an environmental supply. The amount shed and the amount each unit restores are configurable balance values."
+    },
+    {
+      "term": "greybox",
+      "definition": "`Arena` and `chamber` do not mean Laboratory or Test Floor. Use Australian/British greybox in prose."
+    },
+    {
+      "term": "hostile",
+      "definition": "Enemy and hostile describe gameplay relationships only."
+    },
+    {
+      "term": "shed on Impact",
+      "definition": "Material has two sources: it is shed on Impact by a Residual or Subject, and it is dispensed by the Semantic Engine as an environmental supply. The amount shed and the amount each unit restores are configurable balance values."
+    }
+  ],
+  "verbs": [
+    "BURN",
+    "FREEZE",
+    "GROW",
+    "SURVIVE"
+  ],
+  "adverbs": [
+    "VIOLENTLY"
+  ]
+}

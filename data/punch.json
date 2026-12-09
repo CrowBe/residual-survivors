@@ -1,0 +1,8 @@
+{
+  "damage": 18,
+  "cooldownTicks": 20,
+  "range": 58,
+  "halfArcRadians": 1.1,
+  "knockback": 260,
+  "knockbackDecay": 0.9
+}

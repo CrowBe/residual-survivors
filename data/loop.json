@@ -1,0 +1,6 @@
+{
+  "maxSubsteps": 5,
+  "msPerSecond": 1000,
+  "dragRadiusPx": 80,
+  "secondsPerMinute": 60
+}

@@ -1,0 +1,21 @@
+{
+  "elevationDeg": 32,
+  "yawDeg": 36,
+  "outputPx": 64,
+  "renderPx": 512,
+  "padding": 1.28,
+  "alphaCutoff": 16,
+  "ambient": 0.62,
+  "directional": 1.25,
+  "lightYawDeg": 24,
+  "lightElevDeg": 55,
+  "recenter": true,
+  "lockHipXZ": true,
+  "expression": {
+    "cellWidth": 160,
+    "cellHeight": 144,
+    "burnRow": 0,
+    "burnColumns": [0, 4, 8]
+  },
+  "walkFractions": [0, 0.25, 0.5, 0.75]
+}

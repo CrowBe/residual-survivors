@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="build-sha" content="dev" />
+    <title>Residual Survivors</title>
+    <link rel="stylesheet" href="/src/app/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="view"></canvas>
+      <header id="hud" hidden>
+        <div class="row">
+          <span id="timer">0:00</span>
+          <span id="adverb-label">VIOLENTLY</span>
+          <span id="verb-label">No Verb</span>
+        </div>
+        <div class="bar" aria-label="Stability">
+          <div id="stability-fill"></div>
+        </div>
+        <div class="row">
+          <span>Stability <span id="stability-text">0/0</span></span>
+          <span>Material <span id="material-count">0</span></span>
+        </div>
+      </header>
+      <div id="stick" hidden>
+        <div id="stick-base" aria-label="Move">
+          <div id="stick-knob"></div>
+        </div>
+      </div>
+      <button id="punch" type="button" hidden>Punch</button>
+      <section id="screen-adverb" class="screen">
+        <div class="card">
+          <p class="kicker">Residual Survivors</p>
+          <h1>Choose an Adverb</h1>
+          <p id="adverb-blurb">
+            VIOLENTLY modifies every action: movement, Punch and any Verb you assume.
+          </p>
+          <button id="adverb-button" class="primary" type="button">Take VIOLENTLY</button>
+        </div>
+      </section>
+      <section id="screen-end" class="screen" hidden>
+        <div class="card">
+          <p class="kicker">Compound</p>
+          <h1 id="end-title">Destabilised</h1>
+          <p id="end-stats"></p>
+          <button id="restart" class="primary" type="button">Restart</button>
+        </div>
+      </section>
+      <p id="boot-error" hidden></p>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

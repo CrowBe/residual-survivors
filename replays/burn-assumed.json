@@ -1,0 +1,6 @@
+{
+  "seed": 1,
+  "runSeconds": 30,
+  "policy": "kite",
+  "assumeVerb": true
+}

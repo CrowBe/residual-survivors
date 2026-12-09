@@ -1,0 +1,15 @@
+{
+  "tickHz": 60,
+  "arenaRadius": 340,
+  "pi": 3.141592653589793,
+  "tau": 6.283185307179586,
+  "epsilon": 0.000001,
+  "rng": {
+    "increment": 1831565813,
+    "shiftA": 15,
+    "shiftB": 7,
+    "shiftC": 14,
+    "mixOr": 61,
+    "divisor": 4294967296
+  }
+}

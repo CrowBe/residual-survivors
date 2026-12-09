@@ -1,0 +1,283 @@
+{
+  "sim": {
+    "tickHz": -5,
+    "arenaRadius": 340,
+    "pi": 3.141592653589793,
+    "tau": 6.283185307179586,
+    "epsilon": 0.000001,
+    "rng": {
+      "increment": 1831565813,
+      "shiftA": 15,
+      "shiftB": 7,
+      "shiftC": 14,
+      "mixOr": 61,
+      "divisor": 4294967296
+    }
+  },
+  "player": {
+    "speed": 160,
+    "radius": 14,
+    "stability": 120,
+    "invulnTicks": 40,
+    "initialFacingX": 1,
+    "initialFacingY": 0
+  },
+  "adverbs": {
+    "cap": 1,
+    "offered": [
+      "VIOLENTLY"
+    ],
+    "modifiers": [
+      {
+        "id": "VIOLENTLY",
+        "moveSpeedMultiplier": 1.25,
+        "punchDamageMultiplier": 1.5,
+        "knockbackMultiplier": 1.5,
+        "verbDamageMultiplier": 1.25
+      }
+    ]
+  },
+  "punch": {
+    "damage": 18,
+    "cooldownTicks": 20,
+    "range": 58,
+    "halfArcRadians": 1.1,
+    "knockback": 260,
+    "knockbackDecay": 0.9
+  },
+  "verb": {
+    "id": "BURN",
+    "tiers": [
+      {
+        "id": "BURN",
+        "cooldownTicks": 30,
+        "damage": 8,
+        "radius": 74
+      }
+    ]
+  },
+  "echoes": {
+    "cap": 3,
+    "catalogue": []
+  },
+  "powerup": {
+    "damagePerStack": 4,
+    "radiusPerStack": 8
+  },
+  "enemies": {
+    "common": {
+      "speed": 50,
+      "radius": 13,
+      "stability": 36,
+      "contactDamage": 8,
+      "materialChance": 0.35
+    },
+    "powered": {
+      "speed": 56,
+      "radius": 15,
+      "stability": 108,
+      "contactDamage": 12
+    },
+    "boss": {
+      "speed": 42,
+      "radius": 26,
+      "stability": 700,
+      "contactDamage": 16,
+      "scheduleSeconds": [
+        300,
+        600,
+        840
+      ]
+    }
+  },
+  "spawn": {
+    "entityCap": 30,
+    "pickupAtCap": "discard",
+    "poweredChance": 0.08,
+    "maxSpawnPerTick": 4,
+    "placementAttempts": 6,
+    "spawnInset": 16,
+    "minPlayerDistance": 80,
+    "samples": [
+      {
+        "t": 0,
+        "perSecond": 0.4,
+        "count": 1
+      },
+      {
+        "t": 90,
+        "perSecond": 0.8,
+        "count": 1
+      },
+      {
+        "t": 240,
+        "perSecond": 1.4,
+        "count": 2
+      },
+      {
+        "t": 480,
+        "perSecond": 2.2,
+        "count": 2
+      },
+      {
+        "t": 780,
+        "perSecond": 3,
+        "count": 3
+      }
+    ]
+  },
+  "pickups": {
+    "materialAmount": 1,
+    "magnetRadius": 96,
+    "magnetSpeed": 260,
+    "collectRadius": 24
+  },
+  "run": {
+    "seconds": 900,
+    "defaultSeed": 1
+  },
+  "bot": {
+    "orbitRadiansPerTick": 0.025,
+    "edgeFraction": 0.75,
+    "edgeWeight": 1,
+    "punchPadding": 10
+  },
+  "loop": {
+    "maxSubsteps": 5,
+    "msPerSecond": 1000,
+    "dragRadiusPx": 80,
+    "secondsPerMinute": 60
+  },
+  "gates": {
+    "idleMaxSurvivedSeconds": 25,
+    "frameSampleCap": 4000,
+    "circle": {
+      "radiusFraction": 0.4,
+      "seed": 1,
+      "runSeconds": 60
+    },
+    "replays": [
+      {
+        "file": "survive-60s.json",
+        "requirePhase": "won",
+        "minSurvivedSeconds": 60,
+        "maxSurvivedSeconds": 60,
+        "dpsMin": 5,
+        "dpsMax": 12
+      },
+      {
+        "file": "idle-dies.json",
+        "requirePhase": "lost",
+        "maxSurvivedSeconds": 25,
+        "dpsMin": 0,
+        "dpsMax": 0
+      },
+      {
+        "file": "full-run-bot.json",
+        "dpsMin": 18,
+        "dpsMax": 36,
+        "requiresFullRun": true
+      },
+      {
+        "file": "burn-assumed.json",
+        "dpsMin": 6,
+        "dpsMax": 10,
+        "burnShareMin": 0.4,
+        "burnShareMax": 0.75
+      }
+    ]
+  },
+  "view": {
+    "background": "#141820",
+    "floor": "#1a2230",
+    "outside": "#10141c",
+    "grid": "#2a3344",
+    "arenaRing": "#3d4a60",
+    "poweredTint": "#ff7a3c",
+    "bossTint": "#ffffff",
+    "burn": "#ff5a1f",
+    "material": "#e6b15a",
+    "powerup": "#7ee0c8",
+    "stabilityHigh": "#8fd16a",
+    "stabilityLow": "#e15a4a",
+    "stabilityLowFraction": 0.35,
+    "worldScale": 0.5,
+    "cameraLift": 36,
+    "maxResolution": 2,
+    "spriteScale": 2.4,
+    "bobPixels": 1,
+    "bobPeriodTicks": 10,
+    "bobHalfTicks": 5,
+    "blinkPeriodTicks": 4,
+    "blinkHalfTicks": 2,
+    "blinkAlpha": 0.45,
+    "walkFrameTicks": 8,
+    "burnSpritePx": 36,
+    "spriteAnchor": 0.5,
+    "gridStrokeWidth": 1,
+    "gridAlpha": 0.45,
+    "ringStrokeWidth": 4,
+    "ringAlpha": 0.9,
+    "untinted": "#ffffff",
+    "hexRadix": 16,
+    "burnStrokeWidth": 2,
+    "burnStrokeAlpha": 0.25,
+    "burnHeatAlpha": 0.55,
+    "burnTurnsPerSecond": 0.35,
+    "burnOrbitFraction": 0.72,
+    "burnSpriteAlpha": 0.45,
+    "barWidth": 26,
+    "barHeight": 3,
+    "barLift": 3,
+    "barBackground": "#0e1016",
+    "barBackgroundAlpha": 0.8,
+    "pickupSize": 8,
+    "gridLines": 4,
+    "secondsPerMinute": 60,
+    "sprites": {
+      "residual": "/assets/verbendings/residual-idle.png",
+      "subject": "/assets/verbendings/subject-idle.png",
+      "subjectWalk": [
+        "/assets/verbendings/subject-walk-0.png",
+        "/assets/verbendings/subject-walk-1.png",
+        "/assets/verbendings/subject-walk-2.png",
+        "/assets/verbendings/subject-walk-3.png"
+      ],
+      "burn": [
+        "/assets/verbendings/burn-0.png",
+        "/assets/verbendings/burn-1.png",
+        "/assets/verbendings/burn-2.png"
+      ]
+    }
+  },
+  "render": {
+    "elevationDeg": 32,
+    "yawDeg": 36,
+    "outputPx": 64,
+    "renderPx": 512,
+    "padding": 1.28,
+    "alphaCutoff": 16,
+    "ambient": 0.62,
+    "directional": 1.25,
+    "lightYawDeg": 24,
+    "lightElevDeg": 55,
+    "recenter": true,
+    "lockHipXZ": true,
+    "expression": {
+      "cellWidth": 160,
+      "cellHeight": 144,
+      "burnRow": 0,
+      "burnColumns": [
+        0,
+        4,
+        8
+      ]
+    },
+    "walkFractions": [
+      0,
+      0.25,
+      0.5,
+      0.75
+    ]
+  }
+}

@@ -1,11 +1,14 @@
 node_modules/
+.npm-cache/
 dist/
 coverage/
 .vite/
 .vercel/
 playwright-report/
 test-results/
+blob-report/
 artifacts/
+verify-out/
 *.log
 .env
 .env.*

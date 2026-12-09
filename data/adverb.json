@@ -1,0 +1,13 @@
+{
+  "cap": 1,
+  "offered": ["VIOLENTLY"],
+  "modifiers": [
+    {
+      "id": "VIOLENTLY",
+      "moveSpeedMultiplier": 1.25,
+      "punchDamageMultiplier": 1.5,
+      "knockbackMultiplier": 1.5,
+      "verbDamageMultiplier": 1.25
+    }
+  ]
+}

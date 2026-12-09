@@ -1,0 +1,6 @@
+{
+  "orbitRadiansPerTick": 0.025,
+  "edgeFraction": 0.75,
+  "edgeWeight": 1,
+  "punchPadding": 10
+}

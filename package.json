@@ -1,0 +1,42 @@
+{
+  "name": "residual-survivors",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . && npm run lint:sim-ban-proof",
+    "lint:sim-ban-proof": "node scripts/prove-sim-ban.mjs",
+    "test": "vitest run",
+    "check:data": "tsx scripts/check-data.ts",
+    "check:manifest": "tsx scripts/check-manifest.ts",
+    "gate:replay": "node scripts/gate-launch.mjs replay",
+    "balance": "tsx scripts/balance.ts",
+    "smoke": "node scripts/gate-launch.mjs smoke",
+    "import:verbendings": "tsx scripts/import-verbendings.ts",
+    "replay:circle": "tsx scripts/generate-circle-replay.ts",
+    "verify": "npm run typecheck && npm run lint && npm run test && npm run check:data && npm run check:manifest && npm run gate:replay && npm run build"
+  },
+  "dependencies": {
+    "pixi.js": "^8.8.1",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.55.0",
+    "@types/node": "^22.15.21",
+    "@types/three": "^0.176.0",
+    "eslint": "^9.28.0",
+    "three": "^0.176.0",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3",
+    "typescript-eslint": "^8.33.1",
+    "vite": "^6.3.5",
+    "vitest": "^3.2.1"
+  }
+}

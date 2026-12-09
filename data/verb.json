@@ -1,0 +1,11 @@
+{
+  "id": "BURN",
+  "tiers": [
+    {
+      "id": "BURN",
+      "cooldownTicks": 30,
+      "damage": 8,
+      "radius": 74
+    }
+  ]
+}
