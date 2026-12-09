@@ -23,6 +23,7 @@ test('portrait run stays alive for 60 seconds of scripted input', async ({ page 
   page.on('pageerror', (error) => pageErrors.push(error.message));
 
   await page.goto('/?runSeconds=600&seed=1&debug=1');
+  await page.waitForFunction(() => document.documentElement.dataset.rsReady === '1');
   await page.getByRole('button', { name: 'Take VIOLENTLY' }).click();
   await page.waitForFunction(() => (window.__rs?.getSnapshot().tick ?? 0) >= 1);
   await page.screenshot({ path: 'artifacts/smoke/shot-0s.png' });

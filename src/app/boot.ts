@@ -143,4 +143,5 @@ export async function boot(): Promise<void> {
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
+  document.documentElement.dataset.rsReady = '1';
 }
