@@ -36,7 +36,7 @@ export default defineConfig({
     port: 4173,
   },
   test: {
-    include: ['tests/unit/**/*.test.ts'],
+    include: ['tests/unit/**/*.test.ts', 'tests/acceptance/**/*.test.ts'],
     testTimeout: 30_000,
   },
 });
