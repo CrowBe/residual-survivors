@@ -1,0 +1,299 @@
+{
+  "sourceRepo": "https://github.com/CrowBe/VerbEndings",
+  "sourceSha": "eea26b6f102fb1388e981f5efad7fd9497a79dd0",
+  "files": [
+    {
+      "path": "public/assets/verbendings/residual-idle.png",
+      "sha256": "7a7c09878eba0bcafdd69e6debc919f237a74d052443d288e6e116f31515de09",
+      "bytes": 2616,
+      "sources": [
+        {
+          "path": "assets/exports/residuals/residual.glb",
+          "gitBlob": "b1fb737d73a9c1543973929a95b3754512df5ef9",
+          "lfsOid": "sha256:860b18d20361fd741ab6a728e36de86b29ffd4381ff8af7b042c6f37b3a703f0",
+          "contentSha256": "860b18d20361fd741ab6a728e36de86b29ffd4381ff8af7b042c6f37b3a703f0"
+        }
+      ],
+      "transformation": {
+        "kind": "render",
+        "params": {
+          "elevationDeg": 32,
+          "yawDeg": 36,
+          "outputPx": 64,
+          "renderPx": 512,
+          "padding": 1.28,
+          "alphaCutoff": 16,
+          "ambient": 0.62,
+          "directional": 1.25,
+          "lightYawDeg": 24,
+          "lightElevDeg": 55,
+          "recenter": true,
+          "lockHipXZ": true,
+          "fraction": 0
+        }
+      },
+      "provenance": "from CrowBe/VerbEndings at eea26b6f102fb1388e981f5efad7fd9497a79dd0, path assets/exports/residuals/residual.glb"
+    },
+    {
+      "path": "public/assets/verbendings/subject-idle.png",
+      "sha256": "fc02a967400208737d8f0d89d3cf284426df05b4c07945b8b86d0b7641588159",
+      "bytes": 3152,
+      "sources": [
+        {
+          "path": "assets/exports/subjects/shared_subject/droplet.glb",
+          "gitBlob": "bcdb8e097d3bd73b01d384fb73f1f92b8191f2c7",
+          "lfsOid": "sha256:02821fdafd599dc85119474e7288ddad4c9a5dfede2f95fc18037849d20668f9",
+          "contentSha256": "02821fdafd599dc85119474e7288ddad4c9a5dfede2f95fc18037849d20668f9"
+        }
+      ],
+      "transformation": {
+        "kind": "render",
+        "params": {
+          "elevationDeg": 32,
+          "yawDeg": 36,
+          "outputPx": 64,
+          "renderPx": 512,
+          "padding": 1.28,
+          "alphaCutoff": 16,
+          "ambient": 0.62,
+          "directional": 1.25,
+          "lightYawDeg": 24,
+          "lightElevDeg": 55,
+          "recenter": true,
+          "lockHipXZ": true,
+          "fraction": 0
+        }
+      },
+      "provenance": "from CrowBe/VerbEndings at eea26b6f102fb1388e981f5efad7fd9497a79dd0, path assets/exports/subjects/shared_subject/droplet.glb"
+    },
+    {
+      "path": "public/assets/verbendings/subject-walk-0.png",
+      "sha256": "507957613b76d62e0068b3e629f187242cf0688eed5e6d87559d6a674f18d5cf",
+      "bytes": 2170,
+      "sources": [
+        {
+          "path": "assets/exports/subjects/shared_subject/shared_subject_meshy6_chain_walk.glb",
+          "gitBlob": "7f3b25bfba2e228d4be833682b95f0aea7975d68",
+          "lfsOid": "sha256:7dc95d7c6a4e735fd43089b5ef7bb8690f8c36207fb4f21549fa91b6f7e223f5",
+          "contentSha256": "7dc95d7c6a4e735fd43089b5ef7bb8690f8c36207fb4f21549fa91b6f7e223f5"
+        }
+      ],
+      "transformation": {
+        "kind": "render",
+        "params": {
+          "elevationDeg": 32,
+          "yawDeg": 36,
+          "outputPx": 64,
+          "renderPx": 512,
+          "padding": 1.28,
+          "alphaCutoff": 16,
+          "ambient": 0.62,
+          "directional": 1.25,
+          "lightYawDeg": 24,
+          "lightElevDeg": 55,
+          "recenter": true,
+          "lockHipXZ": true,
+          "fraction": 0
+        }
+      },
+      "provenance": "from CrowBe/VerbEndings at eea26b6f102fb1388e981f5efad7fd9497a79dd0, path assets/exports/subjects/shared_subject/shared_subject_meshy6_chain_walk.glb"
+    },
+    {
+      "path": "public/assets/verbendings/subject-walk-1.png",
+      "sha256": "250536660b69b60a3a0bd58f4dfa72d8ac779ab9f8861ac1219725b73970bb1f",
+      "bytes": 2338,
+      "sources": [
+        {
+          "path": "assets/exports/subjects/shared_subject/shared_subject_meshy6_chain_walk.glb",
+          "gitBlob": "7f3b25bfba2e228d4be833682b95f0aea7975d68",
+          "lfsOid": "sha256:7dc95d7c6a4e735fd43089b5ef7bb8690f8c36207fb4f21549fa91b6f7e223f5",
+          "contentSha256": "7dc95d7c6a4e735fd43089b5ef7bb8690f8c36207fb4f21549fa91b6f7e223f5"
+        }
+      ],
+      "transformation": {
+        "kind": "render",
+        "params": {
+          "elevationDeg": 32,
+          "yawDeg": 36,
+          "outputPx": 64,
+          "renderPx": 512,
+          "padding": 1.28,
+          "alphaCutoff": 16,
+          "ambient": 0.62,
+          "directional": 1.25,
+          "lightYawDeg": 24,
+          "lightElevDeg": 55,
+          "recenter": true,
+          "lockHipXZ": true,
+          "fraction": 0.25
+        }
+      },
+      "provenance": "from CrowBe/VerbEndings at eea26b6f102fb1388e981f5efad7fd9497a79dd0, path assets/exports/subjects/shared_subject/shared_subject_meshy6_chain_walk.glb"
+    },
+    {
+      "path": "public/assets/verbendings/subject-walk-2.png",
+      "sha256": "9cea37d4ba7206b5ac8fe68c14365daafceaa02e67f80cf06254cd75e6332dea",
+      "bytes": 2253,
+      "sources": [
+        {
+          "path": "assets/exports/subjects/shared_subject/shared_subject_meshy6_chain_walk.glb",
+          "gitBlob": "7f3b25bfba2e228d4be833682b95f0aea7975d68",
+          "lfsOid": "sha256:7dc95d7c6a4e735fd43089b5ef7bb8690f8c36207fb4f21549fa91b6f7e223f5",
+          "contentSha256": "7dc95d7c6a4e735fd43089b5ef7bb8690f8c36207fb4f21549fa91b6f7e223f5"
+        }
+      ],
+      "transformation": {
+        "kind": "render",
+        "params": {
+          "elevationDeg": 32,
+          "yawDeg": 36,
+          "outputPx": 64,
+          "renderPx": 512,
+          "padding": 1.28,
+          "alphaCutoff": 16,
+          "ambient": 0.62,
+          "directional": 1.25,
+          "lightYawDeg": 24,
+          "lightElevDeg": 55,
+          "recenter": true,
+          "lockHipXZ": true,
+          "fraction": 0.5
+        }
+      },
+      "provenance": "from CrowBe/VerbEndings at eea26b6f102fb1388e981f5efad7fd9497a79dd0, path assets/exports/subjects/shared_subject/shared_subject_meshy6_chain_walk.glb"
+    },
+    {
+      "path": "public/assets/verbendings/subject-walk-3.png",
+      "sha256": "dc6a125820332771d07c3bc865700a90b8765f6656f87e0d6e44315f0f21ce3e",
+      "bytes": 2194,
+      "sources": [
+        {
+          "path": "assets/exports/subjects/shared_subject/shared_subject_meshy6_chain_walk.glb",
+          "gitBlob": "7f3b25bfba2e228d4be833682b95f0aea7975d68",
+          "lfsOid": "sha256:7dc95d7c6a4e735fd43089b5ef7bb8690f8c36207fb4f21549fa91b6f7e223f5",
+          "contentSha256": "7dc95d7c6a4e735fd43089b5ef7bb8690f8c36207fb4f21549fa91b6f7e223f5"
+        }
+      ],
+      "transformation": {
+        "kind": "render",
+        "params": {
+          "elevationDeg": 32,
+          "yawDeg": 36,
+          "outputPx": 64,
+          "renderPx": 512,
+          "padding": 1.28,
+          "alphaCutoff": 16,
+          "ambient": 0.62,
+          "directional": 1.25,
+          "lightYawDeg": 24,
+          "lightElevDeg": 55,
+          "recenter": true,
+          "lockHipXZ": true,
+          "fraction": 0.75
+        }
+      },
+      "provenance": "from CrowBe/VerbEndings at eea26b6f102fb1388e981f5efad7fd9497a79dd0, path assets/exports/subjects/shared_subject/shared_subject_meshy6_chain_walk.glb"
+    },
+    {
+      "path": "public/assets/verbendings/burn-0.png",
+      "sha256": "6c52f3f15a7c1e91737f9d322e27b4d26004e580c503d753c065a6b4f5199b34",
+      "bytes": 1507,
+      "sources": [
+        {
+          "path": "assets/exports/vfx/droplet_expressions.png",
+          "gitBlob": "3e1f6c4aed8601fac22ed10ff875102c70722e64",
+          "lfsOid": null,
+          "contentSha256": "d9081bd9899e6f3dd4155b83020a637e895b6c979c2b8f7e1d95b11387cfe976"
+        }
+      ],
+      "transformation": {
+        "kind": "crop",
+        "params": {
+          "x": 0,
+          "y": 0,
+          "cellWidth": 160,
+          "cellHeight": 144,
+          "outputPx": 64
+        }
+      },
+      "provenance": "from CrowBe/VerbEndings at eea26b6f102fb1388e981f5efad7fd9497a79dd0, path assets/exports/vfx/droplet_expressions.png"
+    },
+    {
+      "path": "public/assets/verbendings/burn-1.png",
+      "sha256": "26e19a6955a0b481f1d6414f3ed15c41a21dba8542c41919359fe7e5984fddad",
+      "bytes": 1779,
+      "sources": [
+        {
+          "path": "assets/exports/vfx/droplet_expressions.png",
+          "gitBlob": "3e1f6c4aed8601fac22ed10ff875102c70722e64",
+          "lfsOid": null,
+          "contentSha256": "d9081bd9899e6f3dd4155b83020a637e895b6c979c2b8f7e1d95b11387cfe976"
+        }
+      ],
+      "transformation": {
+        "kind": "crop",
+        "params": {
+          "x": 640,
+          "y": 0,
+          "cellWidth": 160,
+          "cellHeight": 144,
+          "outputPx": 64
+        }
+      },
+      "provenance": "from CrowBe/VerbEndings at eea26b6f102fb1388e981f5efad7fd9497a79dd0, path assets/exports/vfx/droplet_expressions.png"
+    },
+    {
+      "path": "public/assets/verbendings/burn-2.png",
+      "sha256": "0fc58ccf64eb778e8ea95bd9f68ff26da6b18b7e87fbe86ed6f52bd73d13c32e",
+      "bytes": 1396,
+      "sources": [
+        {
+          "path": "assets/exports/vfx/droplet_expressions.png",
+          "gitBlob": "3e1f6c4aed8601fac22ed10ff875102c70722e64",
+          "lfsOid": null,
+          "contentSha256": "d9081bd9899e6f3dd4155b83020a637e895b6c979c2b8f7e1d95b11387cfe976"
+        }
+      ],
+      "transformation": {
+        "kind": "crop",
+        "params": {
+          "x": 1280,
+          "y": 0,
+          "cellWidth": 160,
+          "cellHeight": 144,
+          "outputPx": 64
+        }
+      },
+      "provenance": "from CrowBe/VerbEndings at eea26b6f102fb1388e981f5efad7fd9497a79dd0, path assets/exports/vfx/droplet_expressions.png"
+    },
+    {
+      "path": "data/glossary.json",
+      "sha256": "395770bd72fdc11aef245ac2abbd75b2b1dec99cc2f6e736a91c03e438314036",
+      "bytes": 14485,
+      "sources": [
+        {
+          "path": "GLOSSARY.md",
+          "gitBlob": "afd028e436a91857259d95212c56d83b35a252c8",
+          "lfsOid": null,
+          "contentSha256": "c7e287a44ba161b961cadaa0dba3cf4e79511232d6844e99749b239187bae6ab"
+        }
+      ],
+      "transformation": {
+        "kind": "parse",
+        "params": {
+          "terms": 80,
+          "verbs": [
+            "BURN",
+            "FREEZE",
+            "GROW",
+            "SURVIVE"
+          ],
+          "adverbs": [
+            "VIOLENTLY"
+          ]
+        }
+      },
+      "provenance": "from CrowBe/VerbEndings at eea26b6f102fb1388e981f5efad7fd9497a79dd0, path GLOSSARY.md"
+    }
+  ]
+}
