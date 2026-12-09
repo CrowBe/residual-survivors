@@ -1,0 +1,54 @@
+# Architecture
+
+The browser is a view of a pure simulation. Rendering and input never write into `SimState`.
+
+```
+data/*.json  ->  schemas  ->  GameData
+input        ->  InputFrame
+GameData + InputFrame + SimState  ->  step()  ->  SimState
+SimState     ->  Pixi view, HUD
+```
+
+## Simulation
+
+`src/sim` has no DOM, no Pixi, no timers and no `Math.random`. `step(state, input, data)` returns a new state one tick later and does not mutate the state it was given. `SimState` is plain data. The mulberry32 counter lives on `state.rngState`.
+
+The tick length is `1 / data.sim.tickHz` seconds (60 Hz). A run lasts `runSeconds * tickHz` ticks. The browser reads `data.run.seconds`. `?runSeconds=` and `createState(data, seed, runSeconds)` override it for tests and replays.
+
+Order inside a tick:
+
+1. Advance `tick`. Stop once `tick` passes the run length. A finished run does not move.
+2. While the Residual is still playing, count down invulnerability.
+3. Move the player from the input vector, or clear their velocity. Hostiles chase, then knockback decays.
+4. Spawn a scheduled boss, then common Residuals from the spawn curve.
+5. Punch if the button is down and the cooldown is ready. Otherwise count the cooldown down.
+6. Pulse BURN when it is held and ready.
+7. Resolve Destabilisation, drops and Assumption.
+8. Magnet and collect pickups, then apply contact Impact, only while the player is still playing.
+9. Set the outcome when Stability is 0, or when the run length is reached.
+
+After Destabilisation, further calls to `step` still advance the clock, spawns and hostiles. The player no longer moves, punches, burns, picks up or takes contact. The browser stops calling `step` when the phase leaves `playing`, so the lose screen stays on that moment. The replay gate keeps stepping for the whole file so a lost run can still be checked against the boss schedule.
+
+Punch hits a hostile in front of the facing direction, inside the arc and range from data. Knockback is an impulse applied after movement, so it shows on the next tick. BURN hits every hostile inside its radius. Held Adverbs multiply together onto move speed, punch damage, punch knockback and Verb damage. The main Verb reads its current tier from `data/verb.json`. A power-up advances that tier when a later tier exists, and otherwise adds a stack to the current tier's damage and radius. See `docs/PROGRESSION.md`.
+
+A common Residual rolls the seeded RNG for a Material drop. A powered-up Residual always drops a power-up. A boss grants BURN by Assumption the first time, and spends any banked power-ups onto that Verb. A later boss grants one power-up instead. A power-up pickup is banked when no Verb is held.
+
+The spawn curve is piecewise linear in bursts per second and stepwise in hostiles per burst. The entity cap counts the player, hostiles and pickups. A due boss that would pass the cap removes the furthest non-boss first. If the cap is already full of bosses, that spawn is skipped and not recorded.
+
+## Fixed timestep
+
+`src/app/boot.ts` accumulates wall-clock time and calls `step` a whole number of times per frame, capped by `data.loop.maxSubsteps`. Leftover time past the cap is dropped. The view draws the latest state. There is no interpolation.
+
+## Input
+
+`InputFrame` is `{ moveX, moveY, punch }`. The thumbstick wins over a drag, and a drag wins over the keyboard. The vector is normalised when its length is above 1. Punch is the button or Space. Express is not a field yet. Add it beside `punch` when that slice exists.
+
+## Data
+
+Each file in `data/` has a Zod schema in `schemas/`. `loadGameData` parses them into one `GameData` and throws on the first invalid file, which the boot screen prints. `data/glossary.json` has its own schema. `npm run check:data` also requires the configured Verb and Adverb ids to exist in the glossary.
+
+Numbers that change feel or balance belong in those files. `src/sim` may use `0`, `1` and `-1` as arithmetic identities only.
+
+## Replays
+
+`replays/*.json` is `{ seed, runSeconds, inputs? , policy? }`. `inputs` is a run-length list of `{ n, moveX, moveY, punch }`. `policy: "kite"` uses the deterministic bot in `src/bot` instead of a tape. `npm run gate:replay` runs every file twice and writes `artifacts/replay/verdict.json`. Expectations (phase, survival window, DPS band) live in `data/gates.json`. The boss ticks are derived from `data/enemies.json`, not copied into the replay. A file with no expectation, a bad shape, or a failed check exits non-zero.
