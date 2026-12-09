@@ -29,10 +29,10 @@ Stop if `HEAD` is not the pinned SHA. Every command below runs in this worktree.
 
 ## 2. Local gates
 
-If `npm ci` fails because the default npm cache is read-only, give it a writable cache and run again. A fresh verifier does this whenever the default cache cannot be written. Do not skip the install.
+If `npm ci` fails because the default npm cache is read-only, give it a writable cache outside the worktree and run again. A fresh verifier does this whenever the default cache cannot be written. Do not skip the install. Do not put the cache inside the checkout: a later `git status --short` must stay empty.
 
 ```bash
-npm ci --cache "${npm_config_cache:-$PWD/.npm-cache}"
+npm ci --cache /tmp/rs-npm-cache
 npm run verify
 npm run balance -- --runs 20
 npm run smoke

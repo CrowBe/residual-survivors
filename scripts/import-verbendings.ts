@@ -215,6 +215,8 @@ async function main(): Promise<void> {
       });
       console.log(`rendered ${sourcePath}`);
     } catch (error) {
+      const onDisk = readFileSync(join(repo, sourcePath));
+      if (isLfsPointer(onDisk)) throw new Error(`${sourcePath} is still a Git LFS pointer`);
       const message = error instanceof Error ? error.message : 'render failed';
       console.warn(`silhouette fallback for ${sourcePath}: ${message}`);
       const blank = await page.evaluate((options) => window.__silhouette(options), {

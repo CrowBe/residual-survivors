@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { isAbsolute, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 describe('verify skill', () => {
@@ -11,5 +12,10 @@ describe('verify skill', () => {
     expect(skill).toContain('git diff origin/main');
     expect(skill).toContain('--cache');
     expect(skill).not.toContain('commits/<sha>/deployments');
+    expect(skill).not.toContain('$PWD/.npm-cache');
+    const cache = skill.match(/npm ci --cache\s+(\S+)/)?.[1];
+    expect(cache, 'skill must name an npm cache').toBeTruthy();
+    expect(isAbsolute(cache ?? '')).toBe(true);
+    expect(relative(process.cwd(), cache ?? '').startsWith('..')).toBe(true);
   });
 });

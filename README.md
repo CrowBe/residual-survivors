@@ -13,7 +13,7 @@ Portrait layout, aimed at a 390×844 screen.
 - Keyboard, for desktop testing: WASD or arrows, and Space.
 - A URL can shorten a run or pin the seed: `?runSeconds=60&seed=1`. Add `?debug=1` for `window.__rs.getSnapshot()`.
 
-Swipe to Express is a later slice. It is not in this build.
+Swipe to Express is not in this build.
 
 ## Run
 
