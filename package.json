@@ -16,9 +16,9 @@
     "test": "vitest run",
     "check:data": "tsx scripts/check-data.ts",
     "check:manifest": "tsx scripts/check-manifest.ts",
-    "gate:replay": "tsx scripts/gate-replay.ts",
+    "gate:replay": "node scripts/gate-launch.mjs replay",
     "balance": "tsx scripts/balance.ts",
-    "smoke": "node scripts/smoke.mjs",
+    "smoke": "node scripts/gate-launch.mjs smoke",
     "import:verbendings": "tsx scripts/import-verbendings.ts",
     "replay:circle": "tsx scripts/generate-circle-replay.ts",
     "verify": "npm run typecheck && npm run lint && npm run test && npm run check:data && npm run check:manifest && npm run gate:replay && npm run build"

@@ -4,9 +4,11 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { extname, join } from 'node:path';
-import { chromium } from '@playwright/test';
+import { chromium, type Page } from '@playwright/test';
 import { loadGameData } from '../src/data/load';
+import type { GameData } from '../src/data/types';
 import { GlossarySchema } from '../schemas/glossary';
+import { ImportRenderSchema, type ImportRender } from '../schemas/import-render';
 import { parseGlossary } from './lib/glossary';
 import { sha256 } from './lib/hash';
 import { assertNotLfsPointer, isLfsPointer } from './lib/lfs';
@@ -56,9 +58,9 @@ function assertNotPointer(bytes: Buffer, path: string): void {
 function sourceRecord(repo: string, path: string): SourceRecord {
   const gitBlob = git(repo, ['rev-parse', `HEAD:${path}`], 'utf8').trim();
   const object = git(repo, ['cat-file', '-p', `HEAD:${path}`]);
-  const header = object.subarray(0, 256).toString('utf8');
+  const header = object.subarray(0, 1024).toString('utf8');
   let lfsOid: string | null = null;
-  if (isLfsPointer(object.subarray(0, 256))) {
+  if (isLfsPointer(object)) {
     lfsOid = header.match(/oid (sha256:[0-9a-f]{64})/)?.[1] ?? null;
     if (!lfsOid) throw new Error(`Could not read the LFS oid for ${path}`);
   }
@@ -136,6 +138,109 @@ function writeOut(path: string, bytes: Buffer): { sha256: string; bytes: number 
   return { sha256: sha256(bytes), bytes: bytes.length };
 }
 
+function loadPaint(): ImportRender {
+  return ImportRenderSchema.parse(JSON.parse(readFileSync('data/import-render.json', 'utf8')));
+}
+
+type PushFile = (
+  path: string,
+  bytes: Buffer,
+  sources: SourceRecord[],
+  transformation: ManifestFile['transformation'],
+  provenance: string,
+) => void;
+
+async function renderModel(
+  repo: string,
+  page: Page,
+  push: PushFile,
+  sha: string,
+  render: GameData['render'],
+  paint: ImportRender,
+  sourcePath: string,
+  fractions: number[],
+  outPaths: string[],
+  bodyKey: string,
+  markKey: string,
+): Promise<void> {
+  const source = sourceRecord(repo, sourcePath);
+  const provenance = `from ${PINNED_PROVENANCE} at ${sha}, path ${sourcePath}`;
+  const renderParams = {
+    elevationDeg: render.elevationDeg,
+    yawDeg: render.yawDeg,
+    outputPx: render.outputPx,
+    renderPx: render.renderPx,
+    padding: render.padding,
+    alphaCutoff: render.alphaCutoff,
+    ambient: render.ambient,
+    directional: render.directional,
+    lightYawDeg: render.lightYawDeg,
+    lightElevDeg: render.lightElevDeg,
+    recenter: render.recenter,
+    lockHipXZ: render.lockHipXZ,
+    clearColour: paint.clearColour,
+    lightColour: paint.lightColour,
+    halfTurnDegrees: paint.halfTurnDegrees,
+    cameraFit: paint.cameraFit,
+    camera: paint.camera,
+  };
+  const recorded = {
+    palette: { ...paint.silhouette.palette },
+    proportions: { ...paint.silhouette.proportions },
+    near: paint.camera.near,
+    far: paint.camera.far,
+  };
+  try {
+    const frames = await page.evaluate(
+      async (options) => window.__renderGlb(options),
+      {
+        url: `/source/${sourcePath}`,
+        fractions,
+        ...renderParams,
+      },
+    );
+    if (frames.length !== outPaths.length) throw new Error(`expected ${outPaths.length} frames, got ${frames.length}`);
+    if (frames.some((frame) => frame.opaque < paint.minOpaque)) throw new Error('render was blank');
+    frames.forEach((frame, index) => {
+      const path = outPaths[index];
+      if (!path) return;
+      push(path, dataUrlBytes(frame.url), [source], { kind: 'render', params: { ...renderParams, fraction: fractions[index] ?? 0 } }, provenance);
+    });
+    console.log(`rendered ${sourcePath}`);
+  } catch (error) {
+    const onDisk = readFileSync(join(repo, sourcePath));
+    if (isLfsPointer(onDisk)) throw new Error(`${sourcePath} is still a Git LFS pointer`);
+    const message = error instanceof Error ? error.message : 'render failed';
+    console.warn(`flat fallback for ${sourcePath}: ${message}`);
+    const body = paint.silhouette.palette[bodyKey] ?? '';
+    const mark = paint.silhouette.palette[markKey] ?? '';
+    if (!body || !mark) throw new Error(`missing paint colour ${bodyKey}`);
+    const blank = await page.evaluate((options) => window.__silhouette(options), {
+      outputPx: render.outputPx,
+      body,
+      mark,
+      proportions: recorded.proportions,
+    });
+    for (const path of outPaths) {
+      push(
+        path,
+        dataUrlBytes(blank.url),
+        [source],
+        {
+          kind: 'silhouette',
+          params: {
+            reason: message,
+            outputPx: render.outputPx,
+            silhouette: { palette: recorded.palette, proportions: recorded.proportions },
+            camera: { near: recorded.near, far: recorded.far },
+          },
+        },
+        `${provenance}. Flat placeholder because rendering failed: ${message}`,
+      );
+    }
+  }
+}
+
 async function main(): Promise<void> {
   const sha = arg('--sha');
   if (!sha || !/^[0-9a-f]{40}$/.test(sha)) {
@@ -145,6 +250,7 @@ async function main(): Promise<void> {
   const repo = obtain(sha, arg('--source'));
   for (const path of INPUTS) assertNotPointer(readFileSync(join(repo, path)), path);
   const render = loadGameData().render;
+  const paint = loadPaint();
   const glossary = GlossarySchema.parse(
     parseGlossary(readFileSync(join(repo, 'GLOSSARY.md'), 'utf8'), {
       sourceRepo: SOURCE_REPO,
@@ -179,76 +285,20 @@ async function main(): Promise<void> {
     files.push({ path, ...written, sources, transformation, provenance });
   };
 
-  const renderParams = {
-    elevationDeg: render.elevationDeg,
-    yawDeg: render.yawDeg,
-    outputPx: render.outputPx,
-    renderPx: render.renderPx,
-    padding: render.padding,
-    alphaCutoff: render.alphaCutoff,
-    ambient: render.ambient,
-    directional: render.directional,
-    lightYawDeg: render.lightYawDeg,
-    lightElevDeg: render.lightElevDeg,
-    recenter: render.recenter,
-    lockHipXZ: render.lockHipXZ,
-  };
-
-  async function renderModel(sourcePath: string, fractions: number[], outPaths: string[], silhouette: { body: string; mark: string }): Promise<void> {
-    const source = sourceRecord(repo, sourcePath);
-    const provenance = `from ${PINNED_PROVENANCE} at ${sha}, path ${sourcePath}`;
-    try {
-      const frames = await page.evaluate(
-        async (options) => window.__renderGlb(options),
-        {
-          url: `/source/${sourcePath}`,
-          fractions,
-          ...renderParams,
-        },
-      );
-      if (frames.length !== outPaths.length) throw new Error(`expected ${outPaths.length} frames, got ${frames.length}`);
-      if (frames.some((frame) => frame.opaque < 24)) throw new Error('render was blank');
-      frames.forEach((frame, index) => {
-        const path = outPaths[index];
-        if (!path) return;
-        push(path, dataUrlBytes(frame.url), [source], { kind: 'render', params: { ...renderParams, fraction: fractions[index] ?? 0 } }, provenance);
-      });
-      console.log(`rendered ${sourcePath}`);
-    } catch (error) {
-      const onDisk = readFileSync(join(repo, sourcePath));
-      if (isLfsPointer(onDisk)) throw new Error(`${sourcePath} is still a Git LFS pointer`);
-      const message = error instanceof Error ? error.message : 'render failed';
-      console.warn(`silhouette fallback for ${sourcePath}: ${message}`);
-      const blank = await page.evaluate((options) => window.__silhouette(options), {
-        outputPx: render.outputPx,
-        body: silhouette.body,
-        mark: silhouette.mark,
-      });
-      for (const path of outPaths) {
-        push(
-          path,
-          dataUrlBytes(blank.url),
-          [source],
-          { kind: 'silhouette', params: { reason: message, outputPx: render.outputPx } },
-          `${provenance}. Flat silhouette placeholder because rendering failed: ${message}`,
-        );
-      }
-    }
-  }
-
-  await renderModel('assets/exports/residuals/residual.glb', [0], ['public/assets/verbendings/residual-idle.png'], {
-    body: '#f0d8b0',
-    mark: '#2a2420',
-  });
-  await renderModel('assets/exports/subjects/shared_subject/droplet.glb', [0], ['public/assets/verbendings/subject-idle.png'], {
-    body: '#d7c4a4',
-    mark: '#3aa3a3',
-  });
+  await renderModel(repo, page, push, sha, render, paint, 'assets/exports/residuals/residual.glb', [0], ['public/assets/verbendings/residual-idle.png'], 'residualBody', 'residualMark');
+  await renderModel(repo, page, push, sha, render, paint, 'assets/exports/subjects/shared_subject/droplet.glb', [0], ['public/assets/verbendings/subject-idle.png'], 'subjectBody', 'subjectMark');
   await renderModel(
+    repo,
+    page,
+    push,
+    sha,
+    render,
+    paint,
     'assets/exports/subjects/shared_subject/shared_subject_meshy6_chain_walk.glb',
     render.walkFractions,
     render.walkFractions.map((_, index) => `public/assets/verbendings/subject-walk-${index}.png`),
-    { body: '#c8b494', mark: '#ff5a1f' },
+    'walkBody',
+    'walkMark',
   );
 
   const sheet = sourceRecord(repo, 'assets/exports/vfx/droplet_expressions.png');

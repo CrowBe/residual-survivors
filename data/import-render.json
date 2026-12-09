@@ -1,0 +1,30 @@
+{
+  "silhouette": {
+    "palette": {
+      "residualBody": "#f0d8b0",
+      "residualMark": "#2a2420",
+      "subjectBody": "#d7c4a4",
+      "subjectMark": "#3aa3a3",
+      "walkBody": "#c8b494",
+      "walkMark": "#ff5a1f"
+    },
+    "proportions": {
+      "bodyCentreY": 0.58,
+      "bodyRadiusX": 0.28,
+      "bodyRadiusY": 0.32,
+      "markX": 0.38,
+      "markY": 0.3,
+      "markSize": 0.08,
+      "mark2X": 0.54
+    }
+  },
+  "camera": {
+    "near": 0.01,
+    "far": 8
+  },
+  "clearColour": 0,
+  "lightColour": 16777215,
+  "halfTurnDegrees": 180,
+  "cameraFit": 4,
+  "minOpaque": 24
+}

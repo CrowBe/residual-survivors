@@ -1,8 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { loadGameData } from '../src/data/load';
 import { GlossarySchema } from '../schemas/glossary';
+import { ImportRenderSchema } from '../schemas/import-render';
 
 try {
+  ImportRenderSchema.parse(JSON.parse(readFileSync('data/import-render.json', 'utf8')));
   const data = loadGameData();
   const glossary = GlossarySchema.parse(JSON.parse(readFileSync('data/glossary.json', 'utf8')));
   const missing: string[] = [];

@@ -13,7 +13,7 @@ describe('smoke wrapper', () => {
       verdictPath,
       `${JSON.stringify({ sha: 'seed', verdict: 'pass', findings: [{ severity: 'info', summary: 'seeded pass' }] }, null, 2)}\n`,
     );
-    const result = spawnSync(process.execPath, ['scripts/smoke.mjs', '--config', 'tests/fixtures/playwright-missing-browser.config.ts'], {
+    const result = spawnSync(process.execPath, ['scripts/gate-launch.mjs', 'smoke', '--config', 'tests/fixtures/playwright-missing-browser.config.ts'], {
       encoding: 'utf8',
       env: {
         ...process.env,

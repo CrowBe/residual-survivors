@@ -1,9 +1,13 @@
 import { z } from 'zod';
+import { nonNegativeInt, positive } from './common';
+
+/** One day is the outer budget. Longer, non-finite or non-positive runs are not replays. */
+const MAX_RUN_SECONDS = 86_400;
 
 export const ReplaySchema = z
   .object({
-    seed: z.number().int(),
-    runSeconds: z.number().positive(),
+    seed: nonNegativeInt,
+    runSeconds: positive.max(MAX_RUN_SECONDS),
     /** Start the run with the main Verb already assumed. The sim still grants it through assumeMainVerb. */
     assumeVerb: z.boolean().optional(),
     policy: z.enum(['kite']).optional(),

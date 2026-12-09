@@ -49,13 +49,13 @@
           preserveDrawingBuffer: true,
         });
         renderer.setSize(options.renderPx, options.renderPx, false);
-        renderer.setClearColor(0x000000, 0);
+        renderer.setClearColor(options.clearColour, 0);
         renderer.outputColorSpace = THREE.SRGBColorSpace;
         const scene = new THREE.Scene();
-        scene.add(new THREE.AmbientLight(0xffffff, options.ambient));
-        const sun = new THREE.DirectionalLight(0xffffff, options.directional);
-        const lightElev = (options.lightElevDeg * Math.PI) / 180;
-        const lightYaw = (options.lightYawDeg * Math.PI) / 180;
+        scene.add(new THREE.AmbientLight(options.lightColour, options.ambient));
+        const sun = new THREE.DirectionalLight(options.lightColour, options.directional);
+        const lightElev = (options.lightElevDeg * Math.PI) / options.halfTurnDegrees;
+        const lightYaw = (options.lightYawDeg * Math.PI) / options.halfTurnDegrees;
         sun.position.set(
           Math.cos(lightElev) * Math.sin(lightYaw),
           Math.sin(lightElev),
@@ -80,10 +80,10 @@
         const center = box.getCenter(new THREE.Vector3());
         const size = box.getSize(new THREE.Vector3());
         const radius = Math.max(size.x, size.y, size.z) * 0.5 * options.padding;
-        const dist = radius * 4 + 1;
-        const elev = (options.elevationDeg * Math.PI) / 180;
-        const yaw = (options.yawDeg * Math.PI) / 180;
-        const camera = new THREE.OrthographicCamera(-radius, radius, radius, -radius, 0.01, dist * 8);
+        const dist = radius * options.cameraFit + 1;
+        const elev = (options.elevationDeg * Math.PI) / options.halfTurnDegrees;
+        const yaw = (options.yawDeg * Math.PI) / options.halfTurnDegrees;
+        const camera = new THREE.OrthographicCamera(-radius, radius, radius, -radius, options.camera.near, dist * options.camera.far);
         camera.position.set(
           center.x + Math.cos(elev) * Math.sin(yaw) * dist,
           center.y + Math.sin(elev) * dist,
@@ -145,19 +145,21 @@
 
       window.__silhouette = function silhouette(options) {
         const canvas = document.createElement('canvas');
-        canvas.width = options.outputPx;
-        canvas.height = options.outputPx;
+        const px = options.outputPx;
+        const shape = options.proportions;
+        canvas.width = px;
+        canvas.height = px;
         const ctx = canvas.getContext('2d');
         ctx.imageSmoothingEnabled = false;
-        ctx.clearRect(0, 0, options.outputPx, options.outputPx);
+        ctx.clearRect(0, 0, px, px);
         ctx.fillStyle = options.body;
         ctx.beginPath();
-        ctx.ellipse(options.outputPx / 2, options.outputPx * 0.58, options.outputPx * 0.28, options.outputPx * 0.32, 0, 0, Math.PI * 2);
+        ctx.ellipse(px / 2, px * shape.bodyCentreY, px * shape.bodyRadiusX, px * shape.bodyRadiusY, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.fillStyle = options.mark;
-        ctx.fillRect(options.outputPx * 0.38, options.outputPx * 0.3, options.outputPx * 0.08, options.outputPx * 0.08);
-        ctx.fillRect(options.outputPx * 0.54, options.outputPx * 0.3, options.outputPx * 0.08, options.outputPx * 0.08);
-        return downscale(canvas, options.outputPx, 1);
+        ctx.fillRect(px * shape.markX, px * shape.markY, px * shape.markSize, px * shape.markSize);
+        ctx.fillRect(px * shape.mark2X, px * shape.markY, px * shape.markSize, px * shape.markSize);
+        return downscale(canvas, px, 1);
       };
 
       window.__ready = true;
