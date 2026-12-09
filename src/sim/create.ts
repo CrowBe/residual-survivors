@@ -15,6 +15,7 @@ export function createState(data: GameData, seed: number, runSeconds = data.run.
     bossSpawnTicks: [],
     kills: 0,
     damageDealt: 0,
+    burnDamageDealt: 0,
     player: {
       x: 0,
       y: 0,
@@ -66,6 +67,7 @@ export function cloneState(state: SimState): SimState {
     bossSpawnTicks: state.bossSpawnTicks.slice(),
     kills: state.kills,
     damageDealt: state.damageDealt,
+    burnDamageDealt: state.burnDamageDealt,
     player: {
       ...state.player,
       adverbs: state.player.adverbs.slice(),

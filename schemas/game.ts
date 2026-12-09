@@ -188,6 +188,8 @@ export const SpawnSampleSchema = z
 export const SpawnSchema = z
   .object({
     entityCap: positiveInt,
+    /** When a drop would push the live count past entityCap, discard it. A drop may take the slot the dying hostile frees. */
+    pickupAtCap: z.literal('discard'),
     poweredChance: unitInterval,
     maxSpawnPerTick: positiveInt,
     placementAttempts: positiveInt,
@@ -241,7 +243,6 @@ export const LoopSchema = z
     maxSubsteps: positiveInt,
     msPerSecond: positive,
     dragRadiusPx: positive,
-    debugFrameCap: positiveInt,
     secondsPerMinute: positiveInt,
   })
   .strict();
@@ -254,6 +255,9 @@ export const ReplayExpectSchema = z
     maxSurvivedSeconds: nonNegative.optional(),
     dpsMin: z.number().finite(),
     dpsMax: z.number().finite(),
+    requiresFullRun: z.boolean().optional(),
+    burnShareMin: unitInterval.optional(),
+    burnShareMax: unitInterval.optional(),
   })
   .strict()
   .superRefine((row, ctx) => {
@@ -262,6 +266,13 @@ export const ReplayExpectSchema = z
         code: z.ZodIssueCode.custom,
         message: 'dpsMax must be >= dpsMin',
         path: ['dpsMax'],
+      });
+    }
+    if (row.burnShareMin !== undefined && row.burnShareMax !== undefined && row.burnShareMax < row.burnShareMin) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'burnShareMax must be >= burnShareMin',
+        path: ['burnShareMax'],
       });
     }
     if (
@@ -280,6 +291,7 @@ export const ReplayExpectSchema = z
 export const GatesSchema = z
   .object({
     idleMaxSurvivedSeconds: positive,
+    frameSampleCap: positiveInt,
     circle: z
       .object({
         radiusFraction: unitInterval,
@@ -318,8 +330,25 @@ export const ViewSchema = z
     blinkAlpha: unitInterval,
     walkFrameTicks: positiveInt,
     burnSpritePx: positive,
+    spriteAnchor: unitInterval,
+    gridStrokeWidth: positive,
+    gridAlpha: unitInterval,
+    ringStrokeWidth: positive,
+    ringAlpha: unitInterval,
+    untinted: hexColour,
+    hexRadix: positiveInt,
+    burnStrokeWidth: positive,
+    burnStrokeAlpha: unitInterval,
+    burnHeatAlpha: unitInterval,
+    burnTurnsPerSecond: positive,
+    burnOrbitFraction: unitInterval,
+    burnSpriteAlpha: unitInterval,
     barWidth: positive,
     barHeight: positive,
+    barLift: positive,
+    barBackground: hexColour,
+    barBackgroundAlpha: unitInterval,
+    pickupSize: positive,
     gridLines: positiveInt,
     secondsPerMinute: positiveInt,
     sprites: z

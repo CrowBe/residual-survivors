@@ -2,7 +2,18 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { loadGameData } from '../../src/data/load';
 import type { GameData } from '../../src/data/types';
-import { createState, grantAdverb, grantEcho, neutralInput, nextUnit, spawnRateAt, step } from '../../src/sim';
+import {
+  assumeMainVerb,
+  combatStats,
+  createState,
+  grantAdverb,
+  grantEcho,
+  liveEntityCount,
+  neutralInput,
+  nextUnit,
+  spawnRateAt,
+  step,
+} from '../../src/sim';
 import type { HostileState, InputFrame, SimState } from '../../src/sim/types';
 
 const data = loadGameData();
@@ -258,22 +269,52 @@ describe('spawn', () => {
     expect(mid.count).toBe(left.count);
   });
 
-  it('never exceeds the entity cap', () => {
+  it('holds the cap when hostiles or pickups would flood it', () => {
     const rules = quiet(data);
     rules.spawn.entityCap = 3;
     rules.spawn.samples = [{ t: 0, perSecond: rules.sim.tickHz, count: 3 }];
     rules.spawn.minPlayerDistance = 0;
     rules.spawn.placementAttempts = 1;
     rules.spawn.poweredChance = 0;
+    rules.enemies.common.materialChance = 0;
     let state = createState(rules, 5, 8);
-    let max = 0;
+    let maxHostiles = 0;
     for (let i = 0; i < 8 * rules.sim.tickHz; i += 1) {
       state = step(state, neutralInput, rules);
-      const occupied = 1 + state.hostiles.length + state.pickups.length;
-      max = Math.max(max, occupied);
-      expect(occupied).toBeLessThanOrEqual(rules.spawn.entityCap);
+      maxHostiles = Math.max(maxHostiles, state.hostiles.length);
+      expect(liveEntityCount(state)).toBeLessThanOrEqual(rules.spawn.entityCap);
     }
-    expect(max).toBe(rules.spawn.entityCap);
+    expect(maxHostiles).toBe(rules.spawn.entityCap - 1);
+    expect(liveEntityCount(state)).toBe(rules.spawn.entityCap);
+
+    const flooded = quiet();
+    flooded.spawn.entityCap = 3;
+    flooded.enemies.common.materialChance = 1;
+    let packed = createState(flooded, 2, 4);
+    packed.pickups = [{ id: packed.nextId, kind: 'material', x: 120, y: 0, amount: 1 }];
+    packed.nextId += 1;
+    for (let n = 0; n < 2; n += 1) {
+      packed.hostiles.push({
+        id: packed.nextId,
+        kind: 'common',
+        x: 90,
+        y: 40 + n,
+        vx: 0,
+        vy: 0,
+        stability: 0,
+        maxStability: 1,
+        radius: 8,
+        speed: 0,
+        contactDamage: 0,
+        knockVx: 0,
+        knockVy: 0,
+      });
+      packed.nextId += 1;
+    }
+    packed = step(packed, neutralInput, flooded);
+    expect(liveEntityCount(packed)).toBeLessThanOrEqual(flooded.spawn.entityCap);
+    expect(packed.pickups.length).toBe(flooded.spawn.entityCap - 1);
+    expect(packed.hostiles).toHaveLength(0);
   });
 
   it('counts the player and a material pickup toward the cap', () => {
@@ -294,17 +335,16 @@ describe('spawn', () => {
     });
     state = step(state, punch, rules);
     expect(state.pickups).toHaveLength(1);
-    const occupied = (current: SimState): number => 1 + current.hostiles.length + current.pickups.length;
-    expect(occupied(state)).toBe(rules.spawn.entityCap);
+    expect(liveEntityCount(state)).toBe(rules.spawn.entityCap);
     rules.spawn.samples = [{ t: 0, perSecond: rules.sim.tickHz, count: 1 }];
     state = step(state, neutralInput, rules);
     expect(state.hostiles).toHaveLength(0);
-    expect(occupied(state)).toBeLessThanOrEqual(rules.spawn.entityCap);
+    expect(liveEntityCount(state)).toBeLessThanOrEqual(rules.spawn.entityCap);
     state = run(state, rules.sim.tickHz - state.tick, neutralInput, rules);
     expect(state.bossSpawnTicks).toEqual([rules.sim.tickHz]);
     expect(state.hostiles.some((hostile) => hostile.kind === 'boss')).toBe(true);
     expect(state.pickups).toHaveLength(0);
-    expect(occupied(state)).toBeLessThanOrEqual(rules.spawn.entityCap);
+    expect(liveEntityCount(state)).toBeLessThanOrEqual(rules.spawn.entityCap);
   });
 
   it('fires the boss schedule once each, including after Destabilisation', () => {
@@ -374,6 +414,20 @@ describe('combat and the run clock', () => {
     expect(lost.phase).toBe('lost');
     expect(lost.player.stability).toBe(0);
     expect(lost.outcomeTick).toBe(1);
+  });
+
+  it('a powered-up drop strengthens the held Verb', () => {
+    const rules = quiet();
+    let state = createState(rules, 1, 8);
+    assumeMainVerb(state, rules);
+    const before = combatStats(rules, state.player);
+    state = withHostile(state, { kind: 'powered', stability: 1, maxStability: 1, x: 10, radius: 8 });
+    state = step(state, punch, rules);
+    expect(state.player.powerStacks).toBe(1);
+    const after = combatStats(rules, state.player);
+    const adverb = adverbOf(rules, 'VIOLENTLY');
+    expect(after.burnDamage - before.burnDamage).toBeCloseTo(rules.powerup.damagePerStack * adverb.verbDamageMultiplier);
+    expect(after.burnRadius - before.burnRadius).toBe(rules.powerup.radiusPerStack);
   });
 
   it('wins on the run-length tick', () => {

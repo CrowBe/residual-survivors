@@ -65,8 +65,11 @@ function makeHostile(
   };
 }
 
-/** Player, hostiles and pickups. The leading 1 is the player. */
-export function liveCount(state: SimState): number {
+/**
+ * Player, hostiles and pickups. Slice 1 has no other live entities.
+ * The leading 1 is the player.
+ */
+export function liveEntityCount(state: SimState): number {
   return 1 + state.hostiles.length + state.pickups.length;
 }
 
@@ -111,7 +114,7 @@ function evictFurthestPickup(state: SimState): void {
 }
 
 function makeRoomForBoss(state: SimState, data: GameData): boolean {
-  while (liveCount(state) >= data.spawn.entityCap) {
+  while (liveEntityCount(state) >= data.spawn.entityCap) {
     const before = state.hostiles.length + state.pickups.length;
     evictFurthestNonBoss(state);
     if (state.hostiles.length + state.pickups.length === before) evictFurthestPickup(state);
@@ -141,7 +144,7 @@ function spawnCommons(state: SimState, data: GameData): void {
     let spawned = 0;
     while (spawned < rate.count) {
       spawned += 1;
-      if (liveCount(state) >= data.spawn.entityCap) break;
+      if (liveEntityCount(state) >= data.spawn.entityCap) break;
       const powered = roll(state, data) < data.spawn.poweredChance;
       const stats = powered ? data.enemies.powered : data.enemies.common;
       const at = placeHostile(state, data, stats.radius);
@@ -203,10 +206,11 @@ function moveHostiles(state: SimState, data: GameData): void {
   }
 }
 
-function applyDamage(state: SimState, hostile: HostileState, amount: number): void {
+function applyDamage(state: SimState, hostile: HostileState, amount: number): number {
   const applied = Math.min(amount, hostile.stability);
   hostile.stability -= applied;
   state.damageDealt += applied;
+  return applied;
 }
 
 function punchHits(state: SimState, hostile: HostileState, data: GameData): boolean {
@@ -250,13 +254,16 @@ function applyBurn(state: SimState, data: GameData): void {
   const stats = combatStats(data, state.player);
   for (const hostile of state.hostiles) {
     const dist = Math.hypot(hostile.x - state.player.x, hostile.y - state.player.y);
-    if (dist <= stats.burnRadius + hostile.radius) applyDamage(state, hostile, stats.burnDamage);
+    if (dist <= stats.burnRadius + hostile.radius) {
+      state.burnDamageDealt += applyDamage(state, hostile, stats.burnDamage);
+    }
   }
   held.cooldown = tier.cooldownTicks;
 }
 
 function resolveDeaths(state: SimState, data: GameData): void {
   const alive: HostileState[] = [];
+  const drops: PickupState[] = [];
   for (const hostile of state.hostiles) {
     if (hostile.stability > 0) {
       alive.push(hostile);
@@ -265,18 +272,17 @@ function resolveDeaths(state: SimState, data: GameData): void {
     state.kills += 1;
     if (hostile.kind === 'common') {
       if (roll(state, data) < data.enemies.common.materialChance) {
-        const pickup: PickupState = {
-          id: takeId(state),
+        drops.push({
+          id: 0,
           kind: 'material',
           x: hostile.x,
           y: hostile.y,
           amount: data.pickups.materialAmount,
-        };
-        state.pickups.push(pickup);
+        });
       }
     } else if (hostile.kind === 'powered') {
-      state.pickups.push({
-        id: takeId(state),
+      drops.push({
+        id: 0,
         kind: 'powerup',
         x: hostile.x,
         y: hostile.y,
@@ -287,6 +293,12 @@ function resolveDeaths(state: SimState, data: GameData): void {
     }
   }
   state.hostiles = alive;
+  for (const drop of drops) {
+    const atCap = liveEntityCount(state) >= data.spawn.entityCap;
+    if (atCap && data.spawn.pickupAtCap === 'discard') continue;
+    drop.id = takeId(state);
+    state.pickups.push(drop);
+  }
 }
 
 function resolvePickups(state: SimState, data: GameData): void {

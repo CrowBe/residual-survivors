@@ -29,8 +29,10 @@ Stop if `HEAD` is not the pinned SHA. Every command below runs in this worktree.
 
 ## 2. Local gates
 
+If `npm ci` fails because the default npm cache is read-only, give it a writable cache and run again. A fresh verifier does this whenever the default cache cannot be written. Do not skip the install.
+
 ```bash
-npm ci
+npm ci --cache "${npm_config_cache:-$PWD/.npm-cache}"
 npm run verify
 npm run balance -- --runs 20
 npm run smoke
@@ -46,19 +48,43 @@ npm run smoke
 
 ## 3. Vercel preview
 
+Do not list GitHub deployments for the commit. That route returns HTTP 422. Do not treat `READY` as a GitHub deployment-status state. Vercel posts a commit status and a check. Do not read the preview URL from the pull request body.
+
+1. Find the Vercel check for this SHA:
+
 ```bash
 gh api repos/CrowBe/residual-survivors/commits/<sha>/status
-gh api repos/CrowBe/residual-survivors/commits/<sha>/deployments
-gh api repos/CrowBe/residual-survivors/deployments/<id>/statuses
+gh api repos/CrowBe/residual-survivors/commits/<sha>/check-runs
 ```
 
-Find the deployment whose SHA is the pinned SHA and whose status is `READY`. A missing preview, a preview for a different SHA, or a deployment that is not READY is a fail.
+The status context is `Vercel` and `state` must be `success`. `target_url` is the deployment inspector (the deployment id is the last path segment, for example `2Ga4818HRsFmc9KeFWqqrUvxmZPk`). A missing Vercel status, or any state other than `success`, is a fail.
+
+2. Resolve the preview hostname from the pull request, not from the pull request body. Read the `vercel[bot]` comment on the PR, or a `deployment_status` environment URL when one is present:
 
 ```bash
-SMOKE_URL=<preview> npm run smoke
+gh api repos/CrowBe/residual-survivors/issues/<n>/comments \
+  --jq '.[] | select(.user.login=="vercel[bot]") | .body'
 ```
 
-Keep this smoke's `artifacts/smoke/` separately from the local one (copy the directory first). Both must pass.
+Take the preview link from that comment (the `*.vercel.app` host for this branch). If several comments exist, use the one whose inspector URL contains the deployment id from step 1.
+
+3. Prove the preview is this SHA. The built page has `<meta name="build-sha" content="...">`, set at build time from `VERCEL_GIT_COMMIT_SHA`, then `GITHUB_SHA`, then `dev`. Fetch it:
+
+```bash
+curl -fsS -o /tmp/rs-preview.html -w '%{http_code}' https://<preview>/
+```
+
+HTTP must be 200. The meta content must equal the pinned SHA. `?debug=1` also puts that stamp on `window.__rs.buildSha` and on the debug snapshot. A missing preview, a non-200, or a stamp that is not the pinned SHA is a fail.
+
+4. Smoke that preview. `EXPECT_SHA` is required whenever `SMOKE_URL` is set. The smoke fails if it is unset or if the stamp differs. Copy `artifacts/smoke/` aside first so the local smoke is not overwritten.
+
+```bash
+EXPECT_SHA=<sha> SMOKE_URL=https://<preview> npm run smoke
+```
+
+`artifacts/smoke/verdict.json` records the observed `buildSha`. Both the local smoke and this one must pass.
+
+READY means the Vercel check state is `success` and the preview returns HTTP 200 with a matching build stamp. If a Vercel API token is available, `npx vercel inspect <preview-host>` can confirm the same deployment id and `githubCommitSha`. The steps above are enough without that token.
 
 ## 4. CI
 
@@ -79,7 +105,12 @@ Confirm each probe fails, then put the tree back. `git status --short` must be e
 
 ## 6. Architecture
 
-Read the diff from `main` to this SHA (`git diff main...<sha>`).
+A detached clone has no local `main`. Fetch it, then diff against `origin/main`:
+
+```bash
+git fetch origin main
+git diff origin/main...<sha>
+```
 
 - `src/sim` must not import `pixi.js`, `src/render` or `src/input`, and must not use `Date`, `performance`, `Math.random`, `setTimeout`, `setInterval`, `requestAnimationFrame` or `crypto`.
 - Tunable numbers live in `data/`. A new numeric literal in `src/sim` other than `0`, `1` or `-1` is a finding.

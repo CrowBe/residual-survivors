@@ -1,5 +1,5 @@
 import type { GameData } from '../../src/data/types';
-import { createState, liveCount, step } from '../../src/sim';
+import { assumeMainVerb, createState, liveEntityCount, step } from '../../src/sim';
 import type { InputFrame, SimState } from '../../src/sim/types';
 import { hashState } from './hash';
 
@@ -10,6 +10,7 @@ export interface RunSummary {
   maxEntities: number;
   nanFree: boolean;
   bossSpawnTicks: number[];
+  burnShare: number;
 }
 
 function finiteNumber(value: number): boolean {
@@ -35,19 +36,22 @@ export function runSim(
   seed: number,
   runSeconds: number,
   inputAt: (state: SimState) => InputFrame,
+  options?: { assumeVerb?: boolean },
 ): RunSummary {
   let state = createState(data, seed, runSeconds);
+  if (options?.assumeVerb) assumeMainVerb(state, data);
   const steps = runSeconds * data.sim.tickHz;
   let maxEntities = 0;
   let nanFree = true;
   for (let i = 0; i < steps; i += 1) {
     state = step(state, inputAt(state), data);
-    maxEntities = Math.max(maxEntities, liveCount(state));
+    maxEntities = Math.max(maxEntities, liveEntityCount(state));
     if (!stateIsFinite(state)) nanFree = false;
   }
   const survivedTicks = state.outcomeTick ?? state.tick;
   const survivedSeconds = survivedTicks / data.sim.tickHz;
   const dps = survivedSeconds > 0 ? state.damageDealt / survivedSeconds : 0;
+  const burnShare = state.damageDealt > 0 ? state.burnDamageDealt / state.damageDealt : 0;
   return {
     state,
     survivedSeconds,
@@ -55,6 +59,7 @@ export function runSim(
     maxEntities,
     nanFree,
     bossSpawnTicks: state.bossSpawnTicks,
+    burnShare,
   };
 }
 

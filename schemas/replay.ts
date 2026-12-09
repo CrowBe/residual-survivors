@@ -4,6 +4,8 @@ export const ReplaySchema = z
   .object({
     seed: z.number().int(),
     runSeconds: z.number().positive(),
+    /** Start the run with the main Verb already assumed. The sim still grants it through assumeMainVerb. */
+    assumeVerb: z.boolean().optional(),
     policy: z.enum(['kite']).optional(),
     inputs: z
       .array(

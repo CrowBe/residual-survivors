@@ -76,6 +76,8 @@ export interface SimState {
   bossSpawnTicks: number[];
   kills: number;
   damageDealt: number;
+  /** Damage applied by the held Verb. Punch damage stays in damageDealt only. */
+  burnDamageDealt: number;
   player: PlayerState;
   hostiles: HostileState[];
   pickups: PickupState[];

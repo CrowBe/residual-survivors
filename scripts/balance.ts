@@ -2,6 +2,7 @@ import { execSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { kitePolicy } from '../src/bot/kite';
 import { loadGameData } from '../src/data/load';
+import { classifyBaselineError, errorText } from './lib/baseline';
 import { runSim } from './lib/run-sim';
 
 function readRuns(): number {
@@ -84,17 +85,39 @@ function main(): void {
     `- Wins ${wins}, crashes ${crashes}, NaN runs ${nanRuns}`,
     '',
   ];
+  let baselineFailed = false;
   try {
-    const baseline = execSync('git show main:balance/baseline.json', { encoding: 'utf8' });
-    const previous = JSON.parse(baseline) as typeof report;
-    const delta = report.metrics.dps.mean - previous.metrics.dps.mean;
-    lines.push(`Delta against main baseline DPS mean: ${delta >= 0 ? '+' : ''}${delta.toFixed(2)}`);
-  } catch {
-    lines.push('No balance/baseline.json on main.');
+    execSync('git fetch --no-tags origin main', { encoding: 'utf8', stdio: 'pipe' });
+  } catch (error) {
+    baselineFailed = true;
+    lines.push(`Could not fetch origin/main: ${errorText(error)}`);
+  }
+  if (!baselineFailed) {
+    try {
+      const baseline = execSync('git show origin/main:balance/baseline.json', { encoding: 'utf8', stdio: 'pipe' });
+      const previous = JSON.parse(baseline) as typeof report;
+      const delta = (label: string, next: number, prev: number) => {
+        const change = next - prev;
+        lines.push(
+          `${label}: ${change >= 0 ? '+' : ''}${change.toFixed(2)} (this ${next.toFixed(2)}, baseline ${prev.toFixed(2)})`,
+        );
+      };
+      lines.push('Delta against origin/main balance/baseline.json:');
+      delta('Time survived mean', report.metrics.timeToDeathSeconds.mean, previous.metrics.timeToDeathSeconds.mean);
+      delta('Kill rate mean', report.metrics.killRatePerMin.mean, previous.metrics.killRatePerMin.mean);
+      delta('DPS mean', report.metrics.dps.mean, previous.metrics.dps.mean);
+    } catch (error) {
+      const message = errorText(error);
+      if (classifyBaselineError(message) === 'missing') lines.push('No balance/baseline.json on origin/main.');
+      else {
+        baselineFailed = true;
+        lines.push(`Could not read origin/main:balance/baseline.json: ${message}`);
+      }
+    }
   }
   writeFileSync('artifacts/balance/summary.md', `${lines.join('\n')}\n`);
   console.log(lines.join('\n'));
-  if (crashes > 0 || nanRuns > 0 || time.length === 0) process.exit(1);
+  if (crashes > 0 || nanRuns > 0 || time.length === 0 || baselineFailed) process.exit(1);
 }
 
 main();

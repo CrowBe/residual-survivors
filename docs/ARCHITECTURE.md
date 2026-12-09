@@ -33,7 +33,7 @@ Punch hits a hostile in front of the facing direction, inside the arc and range 
 
 A common Residual rolls the seeded RNG for a Material drop. A powered-up Residual always drops a power-up. A boss grants BURN by Assumption the first time, and spends any banked power-ups onto that Verb. A later boss grants one power-up instead. A power-up pickup is banked when no Verb is held.
 
-The spawn curve is piecewise linear in bursts per second and stepwise in hostiles per burst. The entity cap counts the player, hostiles and pickups. A due boss that would pass the cap removes the furthest non-boss hostile, then a pickup, until one slot is free. If the cap is already full of bosses, that spawn is skipped and not recorded.
+The spawn curve is piecewise linear in bursts per second and stepwise in hostiles per burst. `liveEntityCount` is the player, the hostiles and the pickups. Spawns and drops both refuse to pass `spawn.entityCap`. `pickupAtCap` is `discard`: a drop may take the slot the dying hostile frees, and any further drop is not created. A due boss that would pass the cap removes the furthest non-boss hostile, then a pickup, until one slot is free. If the cap is already full of bosses, that spawn is skipped and not recorded. The replay gate records the same count on every tick.
 
 ## Fixed timestep
 

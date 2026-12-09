@@ -1,5 +1,6 @@
 {
   "entityCap": 30,
+  "pickupAtCap": "discard",
   "poweredChance": 0.08,
   "maxSpawnPerTick": 4,
   "placementAttempts": 6,

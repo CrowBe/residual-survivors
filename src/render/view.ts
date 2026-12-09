@@ -3,9 +3,6 @@ import type { GameData } from '../data/types';
 import { combatStats, verbTier } from '../sim/stats';
 import type { SimState } from '../sim/types';
 
-function colour(hex: string): number {
-  return Number.parseInt(hex.slice(1), 16);
-}
 
 async function loadTexture(url: string): Promise<Texture> {
   const texture = await Assets.load<Texture>(url);
@@ -30,13 +27,21 @@ export class GameView {
   private walk: Texture[] = [];
   private burn: Texture[] = [];
   private ready = false;
+  private spriteAnchor = 0;
+  private hexRadix = 0;
+
+  private colour(hex: string): number {
+    return Number.parseInt(hex.slice(1), this.hexRadix);
+  }
 
   async mount(canvas: HTMLCanvasElement, data: GameData): Promise<void> {
+    this.hexRadix = data.view.hexRadix;
+    this.spriteAnchor = data.view.spriteAnchor;
     TextureStyle.defaultOptions.scaleMode = 'nearest';
     await this.app.init({
       canvas,
       resizeTo: window,
-      background: colour(data.view.background),
+      background: this.colour(data.view.background),
       antialias: false,
       roundPixels: true,
       autoDensity: true,
@@ -46,7 +51,7 @@ export class GameView {
     });
     this.app.ticker.stop();
     this.actors.sortableChildren = true;
-    this.playerSprite.anchor.set(0.5);
+    this.playerSprite.anchor.set(this.spriteAnchor);
     this.floor.mask = this.floorMask;
     this.world.addChild(this.floorMask, this.floor, this.ring, this.effects, this.actors, this.bars);
     this.actors.addChild(this.playerSprite);
@@ -57,7 +62,7 @@ export class GameView {
     this.burn = await Promise.all(data.view.sprites.burn.map((url) => loadTexture(url)));
     for (const texture of this.burn) {
       const sprite = new Sprite(texture);
-      sprite.anchor.set(0.5);
+      sprite.anchor.set(this.spriteAnchor);
       sprite.visible = false;
       this.effects.addChild(sprite);
       this.burnSprites.push(sprite);
@@ -89,19 +94,24 @@ export class GameView {
     const g = this.floor;
     g.clear();
     this.floorMask.clear();
-    this.floorMask.circle(0, 0, radius).fill(0xffffff);
-    g.circle(0, 0, radius).fill(colour(view.floor));
+    this.floorMask.circle(0, 0, radius).fill(this.colour(view.untinted));
+    g.circle(0, 0, radius).fill(this.colour(view.floor));
     const lines = view.gridLines;
     const step = (radius * 2) / lines;
     let i = 0;
     while (i <= lines) {
       const offset = -radius + step * i;
-      g.moveTo(offset, -radius).lineTo(offset, radius).stroke({ width: 1, color: colour(view.grid), alpha: 0.45 });
-      g.moveTo(-radius, offset).lineTo(radius, offset).stroke({ width: 1, color: colour(view.grid), alpha: 0.45 });
+      const grid = { width: view.gridStrokeWidth, color: this.colour(view.grid), alpha: view.gridAlpha };
+      g.moveTo(offset, -radius).lineTo(offset, radius).stroke(grid);
+      g.moveTo(-radius, offset).lineTo(radius, offset).stroke(grid);
       i += 1;
     }
     this.ring.clear();
-    this.ring.circle(0, 0, radius).stroke({ width: 4, color: colour(view.arenaRing), alpha: 0.9 });
+    this.ring.circle(0, 0, radius).stroke({
+      width: view.ringStrokeWidth,
+      color: this.colour(view.arenaRing),
+      alpha: view.ringAlpha,
+    });
   }
 
   private drawActors(state: SimState, data: GameData): void {
@@ -119,10 +129,10 @@ export class GameView {
         const frameList = frames ?? [this.subject];
         const frame = frameList[Math.floor(state.tick / view.walkFrameTicks) % frameList.length] ?? this.subject;
         sprite.texture = frame;
-        sprite.tint = colour(view.bossTint);
+        sprite.tint = this.colour(view.bossTint);
       } else {
         sprite.texture = this.residual;
-        sprite.tint = hostile.kind === 'powered' ? colour(view.poweredTint) : 0xffffff;
+        sprite.tint = hostile.kind === 'powered' ? this.colour(view.poweredTint) : this.colour(view.untinted);
       }
       const size = hostile.radius * 2 * view.spriteScale;
       sprite.width = size;
@@ -135,7 +145,7 @@ export class GameView {
       state.player.invulnTicks > 0 && state.tick % view.blinkPeriodTicks < view.blinkHalfTicks;
     this.playerSprite.position.set(state.player.x, state.player.y - bob);
     this.playerSprite.zIndex = state.player.y;
-    this.playerSprite.tint = 0xffffff;
+    this.playerSprite.tint = this.colour(view.untinted);
     this.playerSprite.alpha = blink ? view.blinkAlpha : 1;
     const playerSize = state.player.radius * 2 * view.spriteScale;
     this.playerSprite.width = playerSize;
@@ -150,27 +160,27 @@ export class GameView {
     if (!held || held.id !== data.verb.id || this.burn.length === 0) return;
     const stats = combatStats(data, state.player);
     const heat = held.cooldown / verbTier(data, held.tier).cooldownTicks;
+    const view = data.view;
     g.circle(state.player.x, state.player.y, stats.burnRadius).stroke({
-      width: 2,
-      color: colour(data.view.burn),
-      alpha: 0.25 + heat * 0.55,
+      width: view.burnStrokeWidth,
+      color: this.colour(view.burn),
+      alpha: view.burnStrokeAlpha + heat * view.burnHeatAlpha,
     });
     const count = this.burnSprites.length;
     for (let i = 0; i < count; i += 1) {
       const sprite = this.burnSprites[i];
       const texture = this.burn[i % this.burn.length];
       if (!sprite || !texture) continue;
-      const angle = (state.tick / data.sim.tickHz) * data.sim.tau * 0.35 + (data.sim.tau * i) / count;
+      const angle =
+        (state.tick / data.sim.tickHz) * data.sim.tau * view.burnTurnsPerSecond + (data.sim.tau * i) / count;
+      const orbit = stats.burnRadius * view.burnOrbitFraction;
       sprite.texture = texture;
       sprite.visible = true;
-      sprite.position.set(
-        state.player.x + Math.cos(angle) * stats.burnRadius * 0.72,
-        state.player.y + Math.sin(angle) * stats.burnRadius * 0.72,
-      );
-      sprite.width = data.view.burnSpritePx;
-      sprite.height = data.view.burnSpritePx;
-      sprite.alpha = 0.45 + heat * 0.55;
-      sprite.tint = colour(data.view.burn);
+      sprite.position.set(state.player.x + Math.cos(angle) * orbit, state.player.y + Math.sin(angle) * orbit);
+      sprite.width = view.burnSpritePx;
+      sprite.height = view.burnSpritePx;
+      sprite.alpha = view.burnSpriteAlpha + heat * view.burnHeatAlpha;
+      sprite.tint = this.colour(view.burn);
     }
   }
 
@@ -181,25 +191,27 @@ export class GameView {
       const width = data.view.barWidth;
       const height = data.view.barHeight;
       const left = x - width / 2;
-      const top = y - radius * data.view.spriteScale - height * 3;
+      const top = y - radius * data.view.spriteScale - height * data.view.barLift;
       const fraction = max > 0 ? Math.max(0, Math.min(1, stability / max)) : 0;
-      g.rect(left, top, width, height).fill({ color: 0x0e1016, alpha: 0.8 });
+      g.rect(left, top, width, height).fill({ color: this.colour(data.view.barBackground), alpha: data.view.barBackgroundAlpha });
       const fill = fraction < data.view.stabilityLowFraction ? data.view.stabilityLow : data.view.stabilityHigh;
-      g.rect(left, top, width * fraction, height).fill(colour(fill));
+      g.rect(left, top, width * fraction, height).fill(this.colour(fill));
     };
     for (const hostile of state.hostiles) {
       draw(hostile.x, hostile.y, hostile.radius, hostile.stability, hostile.maxStability);
     }
     for (const pickup of state.pickups) {
       const fill = pickup.kind === 'material' ? data.view.material : data.view.powerup;
-      g.rect(pickup.x - 4, pickup.y - 4, 8, 8).fill(colour(fill));
+      const size = data.view.pickupSize;
+      const half = size / 2;
+      g.rect(pickup.x - half, pickup.y - half, size, size).fill(this.colour(fill));
     }
   }
 
   private syncHostileSprites(count: number): void {
     while (this.hostileSprites.length < count) {
       const sprite = new Sprite(this.residual ?? Texture.EMPTY);
-      sprite.anchor.set(0.5);
+      sprite.anchor.set(this.spriteAnchor);
       this.actors.addChild(sprite);
       this.hostileSprites.push(sprite);
     }

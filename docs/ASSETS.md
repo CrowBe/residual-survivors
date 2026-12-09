@@ -22,7 +22,7 @@ The pinned commit for this slice is `eea26b6f102fb1388e981f5efad7fd9497a79dd0`.
 
 The camera is orthographic, elevation 32°, yaw 36°, with a fixed directional light. Parameters are in `data/render.json` and copied onto each manifest entry. Walk frames lock the hip bone's horizontal position to the first sample so the cycle stays inside the frame. The animated idle GLB is not imported. The walk clip already supplies the motion frames.
 
-These are downscaled renders of the source models, not hand-painted sprites. No silhouette fallback was needed for this SHA. A model that fails to render, or that produces almost no opaque pixels, falls back to a flat blob and is marked `silhouette` in the manifest.
+These are downscaled renders of the source models, not hand-painted sprites. No silhouette fallback was needed for this SHA. A model that fails to render, or that produces almost no opaque pixels, falls back to a flat silhouette and is marked `silhouette` in the manifest. An unresolved Git LFS pointer is refused and is not rendered.
 
 ## Manifest
 

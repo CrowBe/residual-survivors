@@ -15,9 +15,13 @@ describe('game data', () => {
     expect(data.run.seconds).toBe(900);
   });
 
-  it('rejects a broken data fixture', () => {
-    const fixture = JSON.parse(readFileSync('tests/fixtures/broken-data.json', 'utf8')) as unknown;
-    expect(() => parseGameData(fixture)).toThrow(/Invalid game data/);
+  it('rejects a negative tickHz and names that field', () => {
+    const fixture = JSON.parse(readFileSync('tests/fixtures/broken-data.json', 'utf8')) as { sim: { tickHz: number } };
+    const valid = structuredClone(loadGameData());
+    expect(fixture.sim.tickHz).toBe(-5);
+    valid.sim.tickHz = -5;
+    expect(fixture).toEqual(valid);
+    expect(() => parseGameData(fixture)).toThrow(/sim\.tickHz/);
   });
 
   it('requires Verb and Adverb ids to exist in the glossary', () => {

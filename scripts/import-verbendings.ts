@@ -9,6 +9,7 @@ import { loadGameData } from '../src/data/load';
 import { GlossarySchema } from '../schemas/glossary';
 import { parseGlossary } from './lib/glossary';
 import { sha256 } from './lib/hash';
+import { assertNotLfsPointer, isLfsPointer } from './lib/lfs';
 
 const SOURCE_REPO = 'https://github.com/CrowBe/VerbEndings';
 const PINNED_PROVENANCE = 'CrowBe/VerbEndings';
@@ -49,9 +50,7 @@ function git(repo: string, args: string[], encoding?: 'utf8'): string | Buffer {
 }
 
 function assertNotPointer(bytes: Buffer, path: string): void {
-  if (bytes.subarray(0, 40).toString('utf8').startsWith('version https://git-lfs.github.com/spec/v1')) {
-    throw new Error(`${path} is still a Git LFS pointer`);
-  }
+  assertNotLfsPointer(bytes, path);
 }
 
 function sourceRecord(repo: string, path: string): SourceRecord {
@@ -59,7 +58,7 @@ function sourceRecord(repo: string, path: string): SourceRecord {
   const object = git(repo, ['cat-file', '-p', `HEAD:${path}`]);
   const header = object.subarray(0, 256).toString('utf8');
   let lfsOid: string | null = null;
-  if (header.startsWith('version https://git-lfs.github.com/spec/v1')) {
+  if (isLfsPointer(object.subarray(0, 256))) {
     lfsOid = header.match(/oid (sha256:[0-9a-f]{64})/)?.[1] ?? null;
     if (!lfsOid) throw new Error(`Could not read the LFS oid for ${path}`);
   }

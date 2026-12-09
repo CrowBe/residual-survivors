@@ -3,7 +3,7 @@ export { nextUnit } from './rng';
 export { spawnRateAt } from './spawn-curve';
 export { applyPowerUp, assumeMainVerb, grantAdverb, grantEcho } from './progression';
 export { adverbMultipliers, combatStats, verbTier } from './stats';
-export { liveCount, step } from './step';
+export { liveEntityCount, step } from './step';
 export { neutralInput } from './types';
 export type {
   HeldVerb,

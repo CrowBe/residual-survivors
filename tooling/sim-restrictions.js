@@ -69,6 +69,10 @@ export const simRestrictionRules = {
       message: 'Date is banned in the sim.',
     },
     {
+      selector: 'ImportExpression',
+      message: 'Dynamic import() is banned in the sim.',
+    },
+    {
       selector: "ImportDeclaration[source.value='pixi.js']",
       message: 'pixi.js is banned in the sim.',
     },

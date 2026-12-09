@@ -1,20 +1,32 @@
 import { spawnSync } from 'node:child_process';
 
 const eslint = 'node_modules/.bin/eslint';
-const result = spawnSync(
-  eslint,
-  ['-c', 'eslint.sim-ban.proof.config.js', 'tests/fixtures/sim-ban/src/sim/leak.ts'],
-  { encoding: 'utf8' },
-);
 
-const output = `${result.stdout ?? ''}\n${result.stderr ?? ''}`;
-if (result.status === 0) {
-  console.error('sim ban proof failed: Math.random fixture was allowed');
-  process.exit(1);
+function lintStdin(filename, source) {
+  return spawnSync(eslint, ['-c', 'eslint.config.js', '--stdin', '--stdin-filename', filename], {
+    input: source,
+    encoding: 'utf8',
+  });
 }
-if (!output.includes('Math.random') && !output.includes('no-restricted-properties')) {
-  console.error(output);
-  console.error('sim ban proof failed: lint failed for an unexpected reason');
-  process.exit(1);
+
+function assertRejected(filename, source, expected) {
+  const result = lintStdin(filename, source);
+  const output = `${result.stdout ?? ''}\n${result.stderr ?? ''}`;
+  if (result.status === 0) {
+    console.error(`sim ban proof failed: ${filename} was allowed`);
+    console.error(output);
+    process.exit(1);
+  }
+  if (!expected.some((token) => output.includes(token))) {
+    console.error(output);
+    console.error(`sim ban proof failed: ${filename} was rejected for an unexpected reason`);
+    process.exit(1);
+  }
 }
-console.log('sim ban proof: lint rejected Math.random');
+
+assertRejected('src/sim/__proof.ts', 'export const roll = Math.random();\n', ['Math.random', 'no-restricted-properties']);
+assertRejected('src/sim/__proof.ts', "export const loaded = import('pixi.js');\n", [
+  'Dynamic import()',
+  'no-restricted-syntax',
+]);
+console.log('sim ban proof: production config rejected Math.random and import()');

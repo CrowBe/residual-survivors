@@ -6,6 +6,7 @@ import { createState, step } from '../sim';
 import { verbTier } from '../sim/stats';
 import type { SimState } from '../sim/types';
 import type { RsDebug } from './debug';
+import { observeSim } from './observe';
 import { readLaunchParams } from './params';
 
 function must<T extends Element>(id: string): T {
@@ -64,8 +65,15 @@ export async function boot(): Promise<void> {
   let running = false;
 
   const debug: RsDebug = {
-    getSnapshot: () => structuredClone(state),
+    getSnapshot: () => ({ ...structuredClone(state), buildSha: __BUILD_SHA__ }),
     frameDeltas: [],
+    buildSha: __BUILD_SHA__,
+    nanFree: true,
+    maxEntities: 0,
+    observedTicks: 0,
+    entityCap: data.spawn.entityCap,
+    entityCapRespected: true,
+    frameSampleCap: data.gates.frameSampleCap,
   };
   if (params.debug) window.__rs = debug;
 
@@ -127,12 +135,15 @@ export async function boot(): Promise<void> {
     last = now;
     if (params.debug && running && delta > 0) {
       debug.frameDeltas.push(delta);
-      if (debug.frameDeltas.length > data.loop.debugFrameCap) debug.frameDeltas.shift();
+      if (debug.frameDeltas.length > data.gates.frameSampleCap) debug.frameDeltas.shift();
     }
     accumulator += delta;
     let steps = 0;
     while (accumulator >= stepMs && steps < data.loop.maxSubsteps) {
-      if (running && state.phase === 'playing') state = step(state, input.frame(), data);
+      if (running && state.phase === 'playing') {
+        state = step(state, input.frame(), data);
+        if (params.debug) observeSim(debug, state);
+      }
       accumulator -= stepMs;
       steps += 1;
     }
