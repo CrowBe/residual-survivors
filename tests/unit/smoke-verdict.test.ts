@@ -6,6 +6,15 @@ import { headSha } from '../../scripts/lib/head-sha';
 import { stampMatches, writePendingSmoke, writeSmokeFailure } from '../../scripts/lib/smoke-verdict';
 
 describe('smoke verdict', () => {
+  it('does not hardcode a passing smoke verdict', () => {
+    const source = readFileSync('tests/e2e/smoke.spec.ts', 'utf8');
+    expect(source).not.toContain('nanFree: true');
+    expect(source).not.toContain('finalStateHash');
+    expect(source).not.toContain('dps: 0');
+    expect(source).toContain('observedTicks');
+    expect(source).toContain('deltas: frames');
+  });
+
   it('rejects a preview whose build stamp is not EXPECT_SHA', () => {
     const observed = 'a'.repeat(40);
     expect(
