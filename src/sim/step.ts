@@ -65,18 +65,29 @@ function makeHostile(
   };
 }
 
-function evictFurthestNonBoss(state: SimState): void {
+/** Player, hostiles and pickups. The leading 1 is the player. */
+export function liveCount(state: SimState): number {
+  return 1 + state.hostiles.length + state.pickups.length;
+}
+
+function furthestIndex(points: { x: number; y: number }[], skip?: (index: number) => boolean): number {
   let index = -1;
   let best = -1;
-  for (let i = 0; i < state.hostiles.length; i += 1) {
-    const hostile = state.hostiles[i];
-    if (!hostile || hostile.kind === 'boss') continue;
-    const dist = hostile.x * hostile.x + hostile.y * hostile.y;
+  for (let i = 0; i < points.length; i += 1) {
+    if (skip?.(i)) continue;
+    const point = points[i];
+    if (!point) continue;
+    const dist = point.x * point.x + point.y * point.y;
     if (index === -1 || dist > best) {
       index = i;
       best = dist;
     }
   }
+  return index;
+}
+
+function evictFurthestNonBoss(state: SimState): void {
+  const index = furthestIndex(state.hostiles, (i) => state.hostiles[i]?.kind === 'boss');
   if (index === -1) return;
   const kept: HostileState[] = [];
   for (let i = 0; i < state.hostiles.length; i += 1) {
@@ -87,9 +98,30 @@ function evictFurthestNonBoss(state: SimState): void {
   state.hostiles = kept;
 }
 
+function evictFurthestPickup(state: SimState): void {
+  const index = furthestIndex(state.pickups);
+  if (index === -1) return;
+  const kept: PickupState[] = [];
+  for (let i = 0; i < state.pickups.length; i += 1) {
+    if (i === index) continue;
+    const pickup = state.pickups[i];
+    if (pickup) kept.push(pickup);
+  }
+  state.pickups = kept;
+}
+
+function makeRoomForBoss(state: SimState, data: GameData): boolean {
+  while (liveCount(state) >= data.spawn.entityCap) {
+    const before = state.hostiles.length + state.pickups.length;
+    evictFurthestNonBoss(state);
+    if (state.hostiles.length + state.pickups.length === before) evictFurthestPickup(state);
+    if (state.hostiles.length + state.pickups.length === before) return false;
+  }
+  return true;
+}
+
 function spawnBoss(state: SimState, data: GameData): void {
-  if (state.hostiles.length >= data.spawn.entityCap) evictFurthestNonBoss(state);
-  if (state.hostiles.length >= data.spawn.entityCap) return;
+  if (!makeRoomForBoss(state, data)) return;
   const radius = data.enemies.boss.radius;
   const at = placeHostile(state, data, radius) ?? {
     x: data.sim.arenaRadius - radius - data.spawn.spawnInset,
@@ -109,7 +141,7 @@ function spawnCommons(state: SimState, data: GameData): void {
     let spawned = 0;
     while (spawned < rate.count) {
       spawned += 1;
-      if (state.hostiles.length >= data.spawn.entityCap) break;
+      if (liveCount(state) >= data.spawn.entityCap) break;
       const powered = roll(state, data) < data.spawn.poweredChance;
       const stats = powered ? data.enemies.powered : data.enemies.common;
       const at = placeHostile(state, data, stats.radius);

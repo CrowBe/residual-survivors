@@ -269,10 +269,42 @@ describe('spawn', () => {
     let max = 0;
     for (let i = 0; i < 8 * rules.sim.tickHz; i += 1) {
       state = step(state, neutralInput, rules);
-      max = Math.max(max, state.hostiles.length);
-      expect(state.hostiles.length).toBeLessThanOrEqual(rules.spawn.entityCap);
+      const occupied = 1 + state.hostiles.length + state.pickups.length;
+      max = Math.max(max, occupied);
+      expect(occupied).toBeLessThanOrEqual(rules.spawn.entityCap);
     }
     expect(max).toBe(rules.spawn.entityCap);
+  });
+
+  it('counts the player and a material pickup toward the cap', () => {
+    const rules = quiet();
+    rules.spawn.entityCap = 2;
+    rules.spawn.poweredChance = 0;
+    rules.spawn.minPlayerDistance = 0;
+    rules.spawn.placementAttempts = 1;
+    rules.spawn.samples = [{ t: 0, perSecond: 0, count: 0 }];
+    rules.enemies.common.materialChance = 1;
+    rules.enemies.boss.scheduleSeconds = [1];
+    rules.pickups.magnetRadius = rules.pickups.collectRadius;
+    let state = withHostile(createState(rules, 1, 4), {
+      kind: 'common',
+      stability: 1,
+      maxStability: 1,
+      x: 40,
+    });
+    state = step(state, punch, rules);
+    expect(state.pickups).toHaveLength(1);
+    const occupied = (current: SimState): number => 1 + current.hostiles.length + current.pickups.length;
+    expect(occupied(state)).toBe(rules.spawn.entityCap);
+    rules.spawn.samples = [{ t: 0, perSecond: rules.sim.tickHz, count: 1 }];
+    state = step(state, neutralInput, rules);
+    expect(state.hostiles).toHaveLength(0);
+    expect(occupied(state)).toBeLessThanOrEqual(rules.spawn.entityCap);
+    state = run(state, rules.sim.tickHz - state.tick, neutralInput, rules);
+    expect(state.bossSpawnTicks).toEqual([rules.sim.tickHz]);
+    expect(state.hostiles.some((hostile) => hostile.kind === 'boss')).toBe(true);
+    expect(state.pickups).toHaveLength(0);
+    expect(occupied(state)).toBeLessThanOrEqual(rules.spawn.entityCap);
   });
 
   it('fires the boss schedule once each, including after Destabilisation', () => {
