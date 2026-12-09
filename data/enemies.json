@@ -1,0 +1,22 @@
+{
+  "common": {
+    "speed": 50,
+    "radius": 13,
+    "stability": 36,
+    "contactDamage": 8,
+    "materialChance": 0.35
+  },
+  "powered": {
+    "speed": 56,
+    "radius": 15,
+    "stability": 108,
+    "contactDamage": 12
+  },
+  "boss": {
+    "speed": 42,
+    "radius": 26,
+    "stability": 700,
+    "contactDamage": 16,
+    "scheduleSeconds": [300, 600, 840]
+  }
+}

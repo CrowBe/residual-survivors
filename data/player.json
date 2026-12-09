@@ -1,0 +1,8 @@
+{
+  "speed": 160,
+  "radius": 14,
+  "stability": 120,
+  "invulnTicks": 40,
+  "initialFacingX": 1,
+  "initialFacingY": 0
+}

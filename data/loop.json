@@ -1,0 +1,7 @@
+{
+  "maxSubsteps": 5,
+  "msPerSecond": 1000,
+  "dragRadiusPx": 80,
+  "debugFrameCap": 7200,
+  "secondsPerMinute": 60
+}

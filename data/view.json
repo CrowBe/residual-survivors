@@ -1,0 +1,46 @@
+{
+  "background": "#141820",
+  "floor": "#1a2230",
+  "outside": "#10141c",
+  "grid": "#2a3344",
+  "arenaRing": "#3d4a60",
+  "poweredTint": "#ff7a3c",
+  "bossTint": "#ffffff",
+  "burn": "#ff5a1f",
+  "material": "#e6b15a",
+  "powerup": "#7ee0c8",
+  "stabilityHigh": "#8fd16a",
+  "stabilityLow": "#e15a4a",
+  "stabilityLowFraction": 0.35,
+  "worldScale": 0.5,
+  "cameraLift": 36,
+  "maxResolution": 2,
+    "spriteScale": 2.4,
+  "bobPixels": 1,
+  "bobPeriodTicks": 10,
+  "bobHalfTicks": 5,
+  "blinkPeriodTicks": 4,
+  "blinkHalfTicks": 2,
+  "blinkAlpha": 0.45,
+  "walkFrameTicks": 8,
+  "burnSpritePx": 36,
+  "barWidth": 26,
+  "barHeight": 3,
+  "gridLines": 4,
+  "secondsPerMinute": 60,
+  "sprites": {
+    "residual": "/assets/verbendings/residual-idle.png",
+    "subject": "/assets/verbendings/subject-idle.png",
+    "subjectWalk": [
+      "/assets/verbendings/subject-walk-0.png",
+      "/assets/verbendings/subject-walk-1.png",
+      "/assets/verbendings/subject-walk-2.png",
+      "/assets/verbendings/subject-walk-3.png"
+    ],
+    "burn": [
+      "/assets/verbendings/burn-0.png",
+      "/assets/verbendings/burn-1.png",
+      "/assets/verbendings/burn-2.png"
+    ]
+  }
+}

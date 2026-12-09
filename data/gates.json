@@ -1,0 +1,30 @@
+{
+  "idleMaxSurvivedSeconds": 25,
+  "circle": {
+    "radiusFraction": 0.4,
+    "seed": 1,
+    "runSeconds": 60
+  },
+  "replays": [
+    {
+      "file": "survive-60s.json",
+      "requirePhase": "won",
+      "minSurvivedSeconds": 60,
+      "maxSurvivedSeconds": 60,
+      "dpsMin": 5,
+      "dpsMax": 12
+    },
+    {
+      "file": "idle-dies.json",
+      "requirePhase": "lost",
+      "maxSurvivedSeconds": 25,
+      "dpsMin": 0,
+      "dpsMax": 0
+    },
+    {
+      "file": "full-run-bot.json",
+      "dpsMin": 18,
+      "dpsMax": 36
+    }
+  ]
+}
