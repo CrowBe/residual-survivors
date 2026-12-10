@@ -12,6 +12,8 @@ export interface CombatStats {
 export interface AdverbMultipliers {
   moveSpeed: number;
   punchDamage: number;
+  punchRange: number;
+  punchArc: number;
   knockback: number;
   verbDamage: number;
 }
@@ -27,6 +29,8 @@ export function verbTier(data: GameData, tier: number): GameData['verb']['tiers'
 export function adverbMultipliers(data: GameData, ids: readonly string[]): AdverbMultipliers {
   let moveSpeed = 1;
   let punchDamage = 1;
+  let punchRange = 1;
+  let punchArc = 1;
   let knockback = 1;
   let verbDamage = 1;
   for (const id of ids) {
@@ -34,10 +38,12 @@ export function adverbMultipliers(data: GameData, ids: readonly string[]): Adver
     if (!modifier) continue;
     moveSpeed *= modifier.moveSpeedMultiplier;
     punchDamage *= modifier.punchDamageMultiplier;
+    punchRange *= modifier.punchRangeMultiplier;
+    punchArc *= modifier.punchArcMultiplier;
     knockback *= modifier.knockbackMultiplier;
     verbDamage *= modifier.verbDamageMultiplier;
   }
-  return { moveSpeed, punchDamage, knockback, verbDamage };
+  return { moveSpeed, punchDamage, punchRange, punchArc, knockback, verbDamage };
 }
 
 export function combatStats(data: GameData, player: PlayerState): CombatStats {

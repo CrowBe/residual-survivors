@@ -31,9 +31,12 @@
       {
         "id": "VIOLENTLY",
         "moveSpeedMultiplier": 1.25,
-        "punchDamageMultiplier": 1.5,
+        "punchDamageMultiplier": 2,
+        "punchRangeMultiplier": 1.2,
+        "punchArcMultiplier": 1.15,
         "knockbackMultiplier": 1.5,
-        "verbDamageMultiplier": 1.25
+        "verbDamageMultiplier": 1.25,
+        "punchTint": "#ff3b1f"
       }
     ]
   },
@@ -43,7 +46,13 @@
     "range": 58,
     "halfArcRadians": 1.1,
     "knockback": 260,
-    "knockbackDecay": 0.9
+    "knockbackDecay": 0.9,
+    "swingVisualTicks": 10,
+    "facingIndicatorScale": 0.32,
+    "tint": "#e7c59a",
+    "swingAlpha": 0.62,
+    "indicatorAlpha": 0.22,
+    "indicatorStrokeWidth": 2
   },
   "verb": {
     "id": "BURN",
@@ -84,7 +93,7 @@
       "stability": 700,
       "contactDamage": 16,
       "scheduleSeconds": [
-        300,
+        120,
         600,
         840
       ]
@@ -149,7 +158,7 @@
     "secondsPerMinute": 60
   },
   "gates": {
-    "idleMaxSurvivedSeconds": 25,
+    "idleMaxSurvivedSeconds": 75,
     "frameSampleCap": 4000,
     "circle": {
       "radiusFraction": 0.4,
@@ -162,28 +171,28 @@
         "requirePhase": "won",
         "minSurvivedSeconds": 60,
         "maxSurvivedSeconds": 60,
-        "dpsMin": 5,
-        "dpsMax": 12
+        "dpsMin": 14,
+        "dpsMax": 24
       },
       {
         "file": "idle-dies.json",
         "requirePhase": "lost",
-        "maxSurvivedSeconds": 25,
-        "dpsMin": 0,
-        "dpsMax": 0
+        "maxSurvivedSeconds": 75,
+        "dpsMin": 16,
+        "dpsMax": 30
       },
       {
         "file": "full-run-bot.json",
-        "dpsMin": 18,
-        "dpsMax": 36,
+        "dpsMin": 34,
+        "dpsMax": 52,
         "requiresFullRun": true
       },
       {
         "file": "burn-assumed.json",
-        "dpsMin": 6,
-        "dpsMax": 10,
-        "burnShareMin": 0.4,
-        "burnShareMax": 0.75
+        "dpsMin": 10,
+        "dpsMax": 18,
+        "burnShareMin": 0.22,
+        "burnShareMax": 0.48
       }
     ]
   },
@@ -234,6 +243,11 @@
     "pickupSize": 8,
     "gridLines": 4,
     "secondsPerMinute": 60,
+    "hitboxStrokeWidth": 2,
+    "hitboxAlpha": 0.85,
+    "hitboxPlayer": "#8fd16a",
+    "hitboxHostile": "#e15a4a",
+    "hitboxArc": "#f4ecdf",
     "sprites": {
       "residual": "/assets/verbendings/residual-idle.png",
       "subject": "/assets/verbendings/subject-idle.png",

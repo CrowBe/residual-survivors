@@ -48,8 +48,7 @@ test('portrait run stays alive for 60 seconds of scripted input', async ({ page 
 
     await page.evaluate(() => {
       const stick = document.querySelector('#stick-base');
-      const punch = document.querySelector('#punch');
-      if (!(stick instanceof HTMLElement) || !(punch instanceof HTMLElement)) throw new Error('controls missing');
+      if (!(stick instanceof HTMLElement)) throw new Error('controls missing');
       const rect = stick.getBoundingClientRect();
       const cx = rect.left + rect.width / 2;
       const cy = rect.top + rect.height / 2;
@@ -71,24 +70,10 @@ test('portrait run stays alive for 60 seconds of scripted input', async ({ page 
         );
       };
       let angle = 0;
-      let frame = 0;
-      let punchDown = false;
       fire(stick, 'pointerdown', cx + radius * 0.85, cy, 1);
       const loop = () => {
         angle += 0.025;
-        frame += 1;
         fire(stick, 'pointermove', cx + Math.cos(angle) * radius * 0.85, cy + Math.sin(angle) * radius * 0.85, 1);
-        const hold = frame % 24 < 8;
-        const box = punch.getBoundingClientRect();
-        const px = box.left + box.width / 2;
-        const py = box.top + box.height / 2;
-        if (hold && !punchDown) {
-          fire(punch, 'pointerdown', px, py, 2);
-          punchDown = true;
-        } else if (!hold && punchDown) {
-          fire(punch, 'pointerup', px, py, 2);
-          punchDown = false;
-        }
         requestAnimationFrame(loop);
       };
       requestAnimationFrame(loop);

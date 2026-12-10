@@ -5,9 +5,12 @@
     {
       "id": "VIOLENTLY",
       "moveSpeedMultiplier": 1.25,
-      "punchDamageMultiplier": 1.5,
+      "punchDamageMultiplier": 2,
+      "punchRangeMultiplier": 1.2,
+      "punchArcMultiplier": 1.15,
       "knockbackMultiplier": 1.5,
-      "verbDamageMultiplier": 1.25
+      "verbDamageMultiplier": 1.25,
+      "punchTint": "#ff3b1f"
     }
   ]
 }

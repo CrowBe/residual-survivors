@@ -15,7 +15,7 @@ for (let tick = 0; tick < ticks; tick += 1) {
     n: 1,
     moveX: Math.cos(angle),
     moveY: Math.sin(angle),
-    punch: tick % data.punch.cooldownTicks === 0,
+    punch: false,
   });
 }
 mkdirSync('replays', { recursive: true });

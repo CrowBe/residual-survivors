@@ -34,6 +34,7 @@ export function createState(data: GameData, seed: number, runSeconds = data.run.
       powerStacks: 0,
       bankedPowerUps: 0,
       punchCooldown: 0,
+      punchSwingTicks: 0,
     },
     hostiles: [],
     pickups: [],

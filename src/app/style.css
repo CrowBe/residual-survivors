@@ -102,25 +102,6 @@ body {
   top: 36px;
 }
 
-#punch {
-  position: absolute;
-  z-index: 3;
-  right: 18px;
-  bottom: calc(36px + env(safe-area-inset-bottom));
-  width: 84px;
-  height: 84px;
-  min-width: 48px;
-  min-height: 48px;
-  border-radius: 50%;
-  border: 2px solid #f4ecdf;
-  background: var(--accent);
-  color: #1a0d08;
-  font: 700 14px/1 "Courier New", ui-monospace, monospace;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  touch-action: none;
-}
-
 .screen {
   position: absolute;
   z-index: 4;
@@ -135,7 +116,6 @@ body {
 .screen[hidden],
 #hud[hidden],
 #stick[hidden],
-#punch[hidden],
 #boot-error[hidden] {
   display: none;
 }

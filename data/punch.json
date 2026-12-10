@@ -4,5 +4,11 @@
   "range": 58,
   "halfArcRadians": 1.1,
   "knockback": 260,
-  "knockbackDecay": 0.9
+  "knockbackDecay": 0.9,
+  "swingVisualTicks": 10,
+  "facingIndicatorScale": 0.32,
+  "tint": "#e7c59a",
+  "swingAlpha": 0.62,
+  "indicatorAlpha": 0.22,
+  "indicatorStrokeWidth": 2
 }

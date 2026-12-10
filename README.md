@@ -2,16 +2,16 @@
 
 A mobile-first 2.5D pixel survivors-like that runs in the browser, set in the [VerbEndings](https://github.com/CrowBe/VerbEndings) world.
 
-You play solo as a Residual. Pick the Adverb **VIOLENTLY**, move with the thumbstick or by dragging, and tap **Punch**. Common Residuals walk in and deal contact Impact. Destabilising the Subject boss assumes **BURN**, which then pulses around you. Survive 15 minutes. If Stability reaches zero, you are Destabilised.
+You play solo as a Residual. Pick the Adverb **VIOLENTLY**, move with the thumbstick or by dragging, and punch automatically in the direction you last moved. Common Residuals walk in and deal contact Impact. Destabilising the Subject boss assumes **BURN**, which then pulses around you. The first Subject is scheduled at 2 minutes. Survive 15 minutes. If Stability reaches zero, you are Destabilised.
 
 ## Play
 
 Portrait layout, aimed at a 390×844 screen.
 
 - Thumbstick, bottom left, or drag anywhere on the arena.
-- **Punch**, bottom right. It repeats while held, on a cooldown.
-- Keyboard, for desktop testing: WASD or arrows, and Space.
-- A URL can shorten a run or pin the seed: `?runSeconds=60&seed=1`. Add `?debug=1` for `window.__rs.getSnapshot()`.
+- Punch fires on its own whenever its cooldown is ready, in a wedge centred on your facing direction (the last direction you moved, starting to the right). A faint wedge shows that facing between swings, and the swing itself is the filled hit area.
+- Keyboard, for desktop testing: WASD or arrows. There is no punch key.
+- A URL can shorten a run or pin the seed: `?runSeconds=60&seed=1`. Add `?debug=1` for `window.__rs.getSnapshot()` and an overlay of the player, hostile and punch shapes.
 
 Swipe to Express is not in this build.
 

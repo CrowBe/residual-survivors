@@ -135,6 +135,7 @@ describe('adverb and verbs', () => {
     let burning = withHostile(createState(rules, 1, 30), { kind: 'common' });
     burning.player.verb = heldBurn(rules);
     burning.player.powerStacks = 2;
+    burning.player.punchCooldown = rules.punch.cooldownTicks;
     burning = step(burning, neutralInput, rules);
     const tier = burnTier(rules);
     const expectedBurn = (tier.damage + 2 * rules.powerup.damagePerStack) * violent.verbDamageMultiplier;
@@ -355,8 +356,8 @@ describe('spawn', () => {
       x: 0,
       y: 0,
       contactDamage: 500,
-      stability: 10,
-      maxStability: 10,
+      stability: 1000,
+      maxStability: 1000,
     });
     state = step(state, neutralInput, rules);
     expect(state.phase).toBe('lost');
@@ -394,8 +395,18 @@ describe('combat and the run clock', () => {
 
   it('grants invulnerability frames and Destabilises at zero Stability', () => {
     const rules = quiet();
+    const body = 13;
+    const behind = -(rules.player.radius + body - 1);
     let state = step(
-      withHostile(createState(rules, 1, 30), { kind: 'common', x: 0, y: 0, contactDamage: 8, stability: 30, maxStability: 30 }),
+      withHostile(createState(rules, 1, 30), {
+        kind: 'common',
+        x: behind,
+        y: 0,
+        radius: body,
+        contactDamage: 8,
+        stability: 1000,
+        maxStability: 1000,
+      }),
       neutralInput,
       rules,
     );
@@ -407,7 +418,15 @@ describe('combat and the run clock', () => {
     expect(state.player.stability).toBe(held - 8);
 
     const lost = step(
-      withHostile(createState(rules, 1, 30), { kind: 'common', x: 0, y: 0, contactDamage: 500, stability: 20, maxStability: 20 }),
+      withHostile(createState(rules, 1, 30), {
+        kind: 'common',
+        x: behind,
+        y: 0,
+        radius: body,
+        contactDamage: 500,
+        stability: 1000,
+        maxStability: 1000,
+      }),
       neutralInput,
       rules,
     );

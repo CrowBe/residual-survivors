@@ -5,7 +5,7 @@ import { GameView } from '../render/view';
 import { createState, step } from '../sim';
 import { verbTier } from '../sim/stats';
 import type { SimState } from '../sim/types';
-import type { RsDebug } from './debug';
+import { isHitboxOverlayEnabled, type RsDebug } from './debug';
 import { observeSim } from './observe';
 import { readLaunchParams } from './params';
 
@@ -38,7 +38,6 @@ export async function boot(): Promise<void> {
   const stick = must<HTMLElement>('#stick');
   const stickBase = must<HTMLElement>('#stick-base');
   const stickKnob = must<HTMLElement>('#stick-knob');
-  const punch = must<HTMLButtonElement>('#punch');
   const adverbButton = must<HTMLButtonElement>('#adverb-button');
   const restartButton = must<HTMLButtonElement>('#restart');
   const timer = must<HTMLElement>('#timer');
@@ -54,7 +53,8 @@ export async function boot(): Promise<void> {
 
   const view = new GameView();
   await view.mount(canvas, data);
-  const input = new InputController(canvas, stickBase, stickKnob, punch, data.loop.dragRadiusPx);
+  const input = new InputController(canvas, stickBase, stickKnob, data.loop.dragRadiusPx);
+  view.setHitboxOverlay(isHitboxOverlayEnabled(window.location.search));
 
   let restarts = 0;
   const seedFor = (): number => {
@@ -80,7 +80,6 @@ export async function boot(): Promise<void> {
   const showRun = (on: boolean): void => {
     hud.hidden = !on;
     stick.hidden = !on;
-    punch.hidden = !on;
   };
 
   const syncHud = (): void => {
