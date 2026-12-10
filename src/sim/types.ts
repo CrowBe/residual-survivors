@@ -1,7 +1,8 @@
 /**
  * Plain serialisable simulation state.
+ * `punch` remains so older replays still parse. `step` ignores it: the punch fires when its cooldown is ready.
  * Express (a swipe in a later slice) is intentionally not an input yet.
- * Add `express: boolean` to InputFrame and handle it beside punch when that slice lands.
+ * Add `express: boolean` to InputFrame when that slice lands.
  */
 export interface InputFrame {
   moveX: number;
@@ -38,6 +39,8 @@ export interface PlayerState {
   powerStacks: number;
   bankedPowerUps: number;
   punchCooldown: number;
+  /** Ticks left in the visible swing. Zero means no swing is showing. */
+  punchSwingTicks: number;
 }
 
 export interface HostileState {

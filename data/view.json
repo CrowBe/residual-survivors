@@ -45,6 +45,11 @@
   "pickupSize": 8,
   "gridLines": 4,
   "secondsPerMinute": 60,
+  "hitboxStrokeWidth": 2,
+  "hitboxAlpha": 0.85,
+  "hitboxPlayer": "#8fd16a",
+  "hitboxHostile": "#e15a4a",
+  "hitboxArc": "#f4ecdf",
   "sprites": {
     "residual": "/assets/verbendings/residual-idle.png",
     "subject": "/assets/verbendings/subject-idle.png",

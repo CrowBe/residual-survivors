@@ -15,7 +15,7 @@ function nearestHostile(state: SimState): { hostile: HostileState; dist: number 
   return { hostile, dist };
 }
 
-/** Deterministic kite: move away from the nearest hostile and punch in range. */
+/** Deterministic kite: move away from the nearest hostile. The punch fires on its own, so this policy never requests one. */
 export function kitePolicy(state: SimState, data: GameData): InputFrame {
   const nearest = nearestHostile(state);
   let moveX = 0;
@@ -47,14 +47,5 @@ export function kitePolicy(state: SimState, data: GameData): InputFrame {
       }
     }
   }
-  let punch = false;
-  const reach = data.punch.range + data.bot.punchPadding;
-  for (const hostile of state.hostiles) {
-    const dist = Math.hypot(hostile.x - state.player.x, hostile.y - state.player.y);
-    if (dist <= reach + hostile.radius) {
-      punch = true;
-      break;
-    }
-  }
-  return { moveX, moveY, punch };
+  return { moveX, moveY, punch: false };
 }

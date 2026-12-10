@@ -40,8 +40,11 @@ export const AdverbModifierSchema = z
     id: adverbId,
     moveSpeedMultiplier: positive,
     punchDamageMultiplier: positive,
+    punchRangeMultiplier: positive,
+    punchArcMultiplier: positive,
     knockbackMultiplier: positive,
     verbDamageMultiplier: positive,
+    punchTint: hexColour,
   })
   .strict();
 
@@ -90,6 +93,12 @@ export const PunchSchema = z
     halfArcRadians: positive,
     knockback: positive,
     knockbackDecay: unitInterval,
+    swingVisualTicks: positiveInt,
+    facingIndicatorScale: positive.max(1),
+    tint: hexColour,
+    swingAlpha: unitInterval,
+    indicatorAlpha: unitInterval,
+    indicatorStrokeWidth: positive,
   })
   .strict();
 
@@ -351,6 +360,11 @@ export const ViewSchema = z
     pickupSize: positive,
     gridLines: positiveInt,
     secondsPerMinute: positiveInt,
+    hitboxStrokeWidth: positive,
+    hitboxAlpha: unitInterval,
+    hitboxPlayer: hexColour,
+    hitboxHostile: hexColour,
+    hitboxArc: hexColour,
     sprites: z
       .object({
         residual: z.string().min(1),

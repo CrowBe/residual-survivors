@@ -17,6 +17,6 @@
     "radius": 26,
     "stability": 700,
     "contactDamage": 16,
-    "scheduleSeconds": [300, 600, 840]
+    "scheduleSeconds": [120, 600, 840]
   }
 }

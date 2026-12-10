@@ -1,5 +1,10 @@
 import type { SimState } from '../sim/types';
 
+/** Hitbox overlay for `?debug=1` only. Other debug values, including a prefixed key, stay off. */
+export function isHitboxOverlayEnabled(search: string): boolean {
+  return new URLSearchParams(search).get('debug') === '1';
+}
+
 export interface RsDebug {
   getSnapshot: () => SimState & { buildSha: string };
   frameDeltas: number[];

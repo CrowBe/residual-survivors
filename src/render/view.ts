@@ -1,7 +1,10 @@
 import { Application, Assets, Container, Graphics, Sprite, Texture, TextureStyle } from 'pixi.js';
 import type { GameData } from '../data/types';
+import type { ArcGeometry } from '../sim/geometry';
 import { combatStats, verbTier } from '../sim/stats';
 import type { SimState } from '../sim/types';
+import { facingIndicator, punchSwingTicksRemaining, punchWedge } from './geometry';
+import { hitboxShapes } from './hitboxes';
 
 
 async function loadTexture(url: string): Promise<Texture> {
@@ -18,7 +21,10 @@ export class GameView {
   private readonly floorMask = new Graphics();
   private readonly ring = new Graphics();
   private readonly effects = new Graphics();
+  private readonly punchGfx = new Graphics();
+  private readonly hitboxGfx = new Graphics();
   private readonly bars = new Graphics();
+  private hitboxesOn = false;
   private readonly playerSprite = new Sprite();
   private readonly hostileSprites: Sprite[] = [];
   private readonly burnSprites: Sprite[] = [];
@@ -53,7 +59,16 @@ export class GameView {
     this.actors.sortableChildren = true;
     this.playerSprite.anchor.set(this.spriteAnchor);
     this.floor.mask = this.floorMask;
-    this.world.addChild(this.floorMask, this.floor, this.ring, this.effects, this.actors, this.bars);
+    this.world.addChild(
+      this.floorMask,
+      this.floor,
+      this.ring,
+      this.punchGfx,
+      this.effects,
+      this.actors,
+      this.hitboxGfx,
+      this.bars,
+    );
     this.actors.addChild(this.playerSprite);
     this.app.stage.addChild(this.world);
     this.residual = await loadTexture(data.view.sprites.residual);
@@ -71,6 +86,10 @@ export class GameView {
     this.ready = true;
   }
 
+  setHitboxOverlay(enabled: boolean): void {
+    this.hitboxesOn = enabled;
+  }
+
   draw(state: SimState, data: GameData): void {
     if (!this.ready || !this.residual || !this.subject) return;
     const view = data.view;
@@ -82,8 +101,10 @@ export class GameView {
       screen.height / 2 - state.player.y * scale - view.cameraLift,
     );
     this.drawFloor(data);
+    this.drawPunch(state, data);
     this.drawActors(state, data);
     this.drawBurn(state, data);
+    this.drawHitboxes(state, data);
     this.drawBars(state, data);
     this.app.render();
   }
@@ -150,6 +171,55 @@ export class GameView {
     const playerSize = state.player.radius * 2 * view.spriteScale;
     this.playerSprite.width = playerSize;
     this.playerSprite.height = playerSize;
+  }
+
+  private wedgePath(arc: ArcGeometry): void {
+    const facing = Math.atan2(arc.facingY, arc.facingX);
+    this.punchGfx
+      .moveTo(arc.x, arc.y)
+      .arc(arc.x, arc.y, arc.range, facing - arc.halfArcRadians, facing + arc.halfArcRadians)
+      .lineTo(arc.x, arc.y);
+  }
+
+  private drawPunch(state: SimState, data: GameData): void {
+    const g = this.punchGfx;
+    g.clear();
+    const wedge = punchWedge(state, data);
+    const indicator = facingIndicator(state, data);
+    const color = this.colour(wedge.tint);
+    if (indicator.range > 0) {
+      this.wedgePath(indicator);
+      g.fill({ color, alpha: data.punch.indicatorAlpha });
+      g.stroke({ width: data.punch.indicatorStrokeWidth, color, alpha: data.punch.indicatorAlpha });
+    }
+    const remaining = punchSwingTicksRemaining(state, data);
+    if (remaining <= 0 || wedge.range <= 0) return;
+    const alpha = data.punch.swingAlpha * (remaining / data.punch.swingVisualTicks);
+    if (alpha <= 0) return;
+    this.wedgePath(wedge);
+    g.fill({ color, alpha });
+  }
+
+  private drawHitboxes(state: SimState, data: GameData): void {
+    const g = this.hitboxGfx;
+    g.clear();
+    if (!this.hitboxesOn) return;
+    const shapes = hitboxShapes(state, data);
+    const view = data.view;
+    const stroke = { width: view.hitboxStrokeWidth, alpha: view.hitboxAlpha };
+    g.circle(shapes.player.x, shapes.player.y, shapes.player.radius).stroke({
+      ...stroke,
+      color: this.colour(view.hitboxPlayer),
+    });
+    for (const hostile of shapes.hostiles) {
+      g.circle(hostile.x, hostile.y, hostile.radius).stroke({ ...stroke, color: this.colour(view.hitboxHostile) });
+    }
+    const arc = shapes.arc;
+    const facing = Math.atan2(arc.facingY, arc.facingX);
+    g.moveTo(arc.x, arc.y)
+      .arc(arc.x, arc.y, arc.range, facing - arc.halfArcRadians, facing + arc.halfArcRadians)
+      .lineTo(arc.x, arc.y)
+      .stroke({ ...stroke, color: this.colour(view.hitboxArc) });
   }
 
   private drawBurn(state: SimState, data: GameData): void {

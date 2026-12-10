@@ -1,5 +1,6 @@
 import type { GameData } from '../data/types';
 import { cloneState } from './create';
+import { circleIntersectsArc, punchGeometry } from './geometry';
 import { nextUnit } from './rng';
 import { spawnRateAt } from './spawn-curve';
 import { applyPowerUp, assumeMainVerb, mainVerbTier } from './progression';
@@ -213,23 +214,13 @@ function applyDamage(state: SimState, hostile: HostileState, amount: number): nu
   return applied;
 }
 
-function punchHits(state: SimState, hostile: HostileState, data: GameData): boolean {
-  const dx = hostile.x - state.player.x;
-  const dy = hostile.y - state.player.y;
-  const dist = Math.hypot(dx, dy);
-  if (dist > data.punch.range + hostile.radius) return false;
-  if (dist <= data.sim.epsilon) return true;
-  const inv = 1 / dist;
-  const dot = state.player.facingX * dx * inv + state.player.facingY * dy * inv;
-  return dot >= Math.cos(data.punch.halfArcRadians);
-}
-
 function applyPunch(state: SimState, data: GameData): void {
   if (state.player.punchCooldown > 0) state.player.punchCooldown -= 1;
   if (state.player.punchCooldown !== 0) return;
   const stats = combatStats(data, state.player);
+  const arc = punchGeometry(state, data);
   for (const hostile of state.hostiles) {
-    if (!punchHits(state, hostile, data)) continue;
+    if (!circleIntersectsArc({ x: hostile.x, y: hostile.y, radius: hostile.radius }, arc)) continue;
     applyDamage(state, hostile, stats.punchDamage);
     let sx = hostile.x - state.player.x;
     let sy = hostile.y - state.player.y;
@@ -243,6 +234,7 @@ function applyPunch(state: SimState, data: GameData): void {
     hostile.knockVy += (sy / scale) * stats.knockback;
   }
   state.player.punchCooldown = data.punch.cooldownTicks;
+  state.player.punchSwingTicks = data.punch.swingVisualTicks;
 }
 
 function applyBurn(state: SimState, data: GameData): void {
@@ -326,7 +318,7 @@ function applyContact(state: SimState, data: GameData): void {
   if (state.player.invulnTicks > 0) return;
   for (const hostile of state.hostiles) {
     const dist = Math.hypot(hostile.x - state.player.x, hostile.y - state.player.y);
-    if (dist > state.player.radius + hostile.radius) continue;
+    if (dist >= state.player.radius + hostile.radius) continue;
     state.player.stability -= hostile.contactDamage;
     if (state.player.stability < 0) state.player.stability = 0;
     state.player.invulnTicks = data.player.invulnTicks;
@@ -358,8 +350,9 @@ export function step(prev: SimState, input: InputFrame, data: GameData): SimStat
   spawnScheduledBosses(state, data);
   spawnCommons(state, data);
 
-  if (active && input.punch) applyPunch(state, data);
-  else if (active && state.player.punchCooldown > 0) state.player.punchCooldown -= 1;
+  // The punch field is ignored so replays and the bot cannot change when a punch fires.
+  if (active && state.player.punchSwingTicks > 0) state.player.punchSwingTicks -= 1;
+  if (active) applyPunch(state, data);
 
   if (active) applyBurn(state, data);
   resolveDeaths(state, data);

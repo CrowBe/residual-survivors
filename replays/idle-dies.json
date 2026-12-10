@@ -1,5 +1,5 @@
 {
   "seed": 2,
-  "runSeconds": 60,
-  "inputs": [{ "n": 3600, "moveX": 0, "moveY": 0, "punch": false }]
+  "runSeconds": 90,
+  "inputs": [{ "n": 5400, "moveX": 0, "moveY": 0, "punch": false }]
 }

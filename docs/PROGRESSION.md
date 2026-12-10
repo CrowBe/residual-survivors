@@ -10,7 +10,7 @@ Slice 1 plays one Adverb and the first tier of one Verb. The player state alread
 
 ## Adverbs
 
-`player.adverbs` is a list of modifier ids. `data/adverb.json` holds `cap` (1), the ids offered at the start of a run (`VIOLENTLY`), and one modifier record per id. Movement, Punch and Verb damage multiply every held Adverb together. `grantAdverb` refuses an id that is unknown, already held, or past the cap.
+`player.adverbs` is a list of modifier ids. `data/adverb.json` holds `cap` (1), the ids offered at the start of a run (`VIOLENTLY`), and one modifier record per id. Movement, Punch damage, Punch range, Punch arc, Punch knockback and Verb damage multiply every held Adverb together. The Punch tint comes from the last held Adverb that has one. `grantAdverb` refuses an id that is unknown, already held, or past the cap.
 
 ## Echo Verbs
 
