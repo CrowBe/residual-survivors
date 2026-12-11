@@ -5,6 +5,8 @@ import { combatStats, verbTier } from '../sim/stats';
 import type { SimState } from '../sim/types';
 import { facingIndicator, punchSwingTicksRemaining, punchWedge } from './geometry';
 import { hitboxShapes } from './hitboxes';
+import { computeLayout } from './layout';
+import { tileColourAt } from './terrain';
 
 
 async function loadTexture(url: string): Promise<Texture> {
@@ -17,9 +19,7 @@ export class GameView {
   private readonly app = new Application();
   private readonly world = new Container();
   private readonly actors = new Container();
-  private readonly floor = new Graphics();
-  private readonly floorMask = new Graphics();
-  private readonly ring = new Graphics();
+  private readonly ground = new Graphics();
   private readonly effects = new Graphics();
   private readonly punchGfx = new Graphics();
   private readonly hitboxGfx = new Graphics();
@@ -58,11 +58,8 @@ export class GameView {
     this.app.ticker.stop();
     this.actors.sortableChildren = true;
     this.playerSprite.anchor.set(this.spriteAnchor);
-    this.floor.mask = this.floorMask;
     this.world.addChild(
-      this.floorMask,
-      this.floor,
-      this.ring,
+      this.ground,
       this.punchGfx,
       this.effects,
       this.actors,
@@ -92,15 +89,11 @@ export class GameView {
 
   draw(state: SimState, data: GameData): void {
     if (!this.ready || !this.residual || !this.subject) return;
-    const view = data.view;
-    const scale = view.worldScale;
     const screen = this.app.screen;
-    this.world.scale.set(scale);
-    this.world.position.set(
-      screen.width / 2 - state.player.x * scale,
-      screen.height / 2 - state.player.y * scale - view.cameraLift,
-    );
-    this.drawFloor(data);
+    const layout = computeLayout({ width: screen.width, height: screen.height }, data);
+    this.world.scale.set(layout.scale);
+    this.world.position.set(layout.originX, layout.originY);
+    this.drawGround(state, data);
     this.drawPunch(state, data);
     this.drawActors(state, data);
     this.drawBurn(state, data);
@@ -109,30 +102,40 @@ export class GameView {
     this.app.render();
   }
 
-  private drawFloor(data: GameData): void {
-    const view = data.view;
-    const radius = data.sim.arenaRadius;
-    const g = this.floor;
+  private circleMeetsArena(x: number, y: number, radius: number, data: GameData): boolean {
+    const halfW = data.sim.arena.width / 2;
+    const halfH = data.sim.arena.height / 2;
+    const dx = Math.max(Math.abs(x) - halfW, 0);
+    const dy = Math.max(Math.abs(y) - halfH, 0);
+    return dx * dx + dy * dy <= radius * radius;
+  }
+
+  private drawGround(state: SimState, data: GameData): void {
+    const g = this.ground;
     g.clear();
-    this.floorMask.clear();
-    this.floorMask.circle(0, 0, radius).fill(this.colour(view.untinted));
-    g.circle(0, 0, radius).fill(this.colour(view.floor));
-    const lines = view.gridLines;
-    const step = (radius * 2) / lines;
-    let i = 0;
-    while (i <= lines) {
-      const offset = -radius + step * i;
-      const grid = { width: view.gridStrokeWidth, color: this.colour(view.grid), alpha: view.gridAlpha };
-      g.moveTo(offset, -radius).lineTo(offset, radius).stroke(grid);
-      g.moveTo(-radius, offset).lineTo(radius, offset).stroke(grid);
-      i += 1;
+    const halfW = data.sim.arena.width / 2;
+    const halfH = data.sim.arena.height / 2;
+    const size = data.terrain.tile.size;
+    const startCol = Math.floor(-halfW / size);
+    const endCol = Math.floor(halfW / size);
+    const startRow = Math.floor(-halfH / size);
+    const endRow = Math.floor(halfH / size);
+    for (let col = startCol; col <= endCol; col += 1) {
+      for (let row = startRow; row <= endRow; row += 1) {
+        const tileLeft = col * size;
+        const tileTop = row * size;
+        const x0 = Math.max(tileLeft, -halfW);
+        const y0 = Math.max(tileTop, -halfH);
+        const x1 = Math.min(tileLeft + size, halfW);
+        const y1 = Math.min(tileTop + size, halfH);
+        if (x1 <= x0 || y1 <= y0) continue;
+        g.rect(x0, y0, x1 - x0, y1 - y0).fill(this.colour(tileColourAt(col, row, data)));
+      }
     }
-    this.ring.clear();
-    this.ring.circle(0, 0, radius).stroke({
-      width: view.ringStrokeWidth,
-      color: this.colour(view.arenaRing),
-      alpha: view.ringAlpha,
-    });
+    const rock = this.colour(data.view.obstacle);
+    for (const obstacle of state.obstacles) {
+      g.circle(obstacle.x, obstacle.y, obstacle.radius).fill(rock);
+    }
   }
 
   private drawActors(state: SimState, data: GameData): void {
@@ -142,7 +145,9 @@ export class GameView {
       const hostile = state.hostiles[i];
       const sprite = this.hostileSprites[i];
       if (!hostile || !sprite || !this.subject || !this.residual) continue;
-      sprite.visible = true;
+      const visible = this.circleMeetsArena(hostile.x, hostile.y, hostile.radius, data);
+      sprite.visible = visible;
+      if (!visible) continue;
       sprite.position.set(hostile.x, hostile.y);
       sprite.zIndex = hostile.y;
       const frames = hostile.kind === 'boss' && this.walk.length > 0 ? this.walk : null;
@@ -214,6 +219,13 @@ export class GameView {
     for (const hostile of shapes.hostiles) {
       g.circle(hostile.x, hostile.y, hostile.radius).stroke({ ...stroke, color: this.colour(view.hitboxHostile) });
     }
+    for (const obstacle of shapes.obstacles) {
+      g.circle(obstacle.x, obstacle.y, obstacle.radius).stroke({ ...stroke, color: this.colour(view.obstacle) });
+    }
+    g.rect(shapes.bounds.x, shapes.bounds.y, shapes.bounds.width, shapes.bounds.height).stroke({
+      ...stroke,
+      color: this.colour(view.hitboxArc),
+    });
     const arc = shapes.arc;
     const facing = Math.atan2(arc.facingY, arc.facingX);
     g.moveTo(arc.x, arc.y)
@@ -268,6 +280,7 @@ export class GameView {
       g.rect(left, top, width * fraction, height).fill(this.colour(fill));
     };
     for (const hostile of state.hostiles) {
+      if (!this.circleMeetsArena(hostile.x, hostile.y, hostile.radius, data)) continue;
       draw(hostile.x, hostile.y, hostile.radius, hostile.stability, hostile.maxStability);
     }
     for (const pickup of state.pickups) {

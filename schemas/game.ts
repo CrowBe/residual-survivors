@@ -1,10 +1,17 @@
 import { z } from 'zod';
 import { hexColour, nonNegative, nonNegativeInt, positive, positiveInt, unitInterval } from './common';
 
+export const ArenaSchema = z
+  .object({
+    width: positive,
+    height: positive,
+  })
+  .strict();
+
 export const SimSchema = z
   .object({
     tickHz: positiveInt,
-    arenaRadius: positive,
+    arena: ArenaSchema,
     pi: positive,
     tau: positive,
     epsilon: positive,
@@ -203,6 +210,7 @@ export const SpawnSchema = z
     maxSpawnPerTick: positiveInt,
     placementAttempts: positiveInt,
     spawnInset: nonNegative,
+    edgeMargin: positive,
     minPlayerDistance: nonNegative,
     samples: z.array(SpawnSampleSchema).min(1),
   })
@@ -312,13 +320,53 @@ export const GatesSchema = z
   })
   .strict();
 
+export const TerrainSchema = z
+  .object({
+    tile: z
+      .object({
+        size: positive,
+        colourA: hexColour,
+        colourB: hexColour,
+      })
+      .strict(),
+    obstacles: z
+      .object({
+        countMin: positiveInt,
+        countMax: positiveInt,
+        radiusMin: positive,
+        radiusMax: positive,
+        startClearRadius: nonNegative,
+        spacing: nonNegative,
+        edgeInset: nonNegative,
+        placementAttempts: positiveInt,
+      })
+      .strict(),
+  })
+  .strict()
+  .superRefine((terrain, ctx) => {
+    if (terrain.obstacles.countMax < terrain.obstacles.countMin) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'countMax must be >= countMin',
+        path: ['obstacles', 'countMax'],
+      });
+    }
+    if (terrain.obstacles.radiusMax < terrain.obstacles.radiusMin) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'radiusMax must be >= radiusMin',
+        path: ['obstacles', 'radiusMax'],
+      });
+    }
+  });
+
 export const ViewSchema = z
   .object({
     background: hexColour,
     floor: hexColour,
     outside: hexColour,
     grid: hexColour,
-    arenaRing: hexColour,
+    obstacle: hexColour,
     poweredTint: hexColour,
     bossTint: hexColour,
     burn: hexColour,
@@ -327,8 +375,7 @@ export const ViewSchema = z
     stabilityHigh: hexColour,
     stabilityLow: hexColour,
     stabilityLowFraction: unitInterval,
-    worldScale: positive,
-    cameraLift: nonNegative,
+    hudScale: positive,
     maxResolution: positive,
     spriteScale: positive,
     bobPixels: nonNegative,
@@ -420,6 +467,7 @@ export const GameDataSchema = z
     gates: GatesSchema,
     view: ViewSchema,
     render: RenderSchema,
+    terrain: TerrainSchema,
   })
   .strict();
 

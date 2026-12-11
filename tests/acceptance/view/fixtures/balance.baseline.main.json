@@ -1,0 +1,25 @@
+{
+  "runs": 50,
+  "seed0": 1,
+  "runSeconds": 900,
+  "wins": 50,
+  "crashes": 0,
+  "nanRuns": 0,
+  "metrics": {
+    "timeToDeathSeconds": {
+      "mean": 900,
+      "p10": 900,
+      "p90": 900
+    },
+    "killRatePerMin": {
+      "mean": 52.144,
+      "p10": 41.12,
+      "p90": 65.84
+    },
+    "dps": {
+      "mean": 38.553333333333335,
+      "p10": 31.78933333333333,
+      "p90": 46.03733333333333
+    }
+  }
+}

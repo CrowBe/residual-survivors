@@ -28,6 +28,7 @@ function formatTime(ticks: number, data: GameData): string {
 
 export async function boot(): Promise<void> {
   const data = loadGameData();
+  document.documentElement.style.setProperty('--hud-scale', String(data.view.hudScale));
   const params = readLaunchParams(window.location.search);
   const canvas = must<HTMLCanvasElement>('#view');
   const hud = must<HTMLElement>('#hud');

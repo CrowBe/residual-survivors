@@ -1,6 +1,6 @@
 {
   "tickHz": 60,
-  "arenaRadius": 340,
+  "arena": { "width": 360, "height": 780 },
   "pi": 3.141592653589793,
   "tau": 6.283185307179586,
   "epsilon": 0.000001,

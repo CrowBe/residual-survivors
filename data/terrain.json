@@ -1,0 +1,17 @@
+{
+  "tile": {
+    "size": 40,
+    "colourA": "#1a2230",
+    "colourB": "#243044"
+  },
+  "obstacles": {
+    "countMin": 3,
+    "countMax": 5,
+    "radiusMin": 18,
+    "radiusMax": 26,
+    "startClearRadius": 120,
+    "spacing": 16,
+    "edgeInset": 24,
+    "placementAttempts": 80
+  }
+}

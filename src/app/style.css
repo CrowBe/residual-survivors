@@ -1,5 +1,6 @@
 :root {
   color-scheme: dark;
+  --hud-scale: 1;
   --bg: #12141a;
   --panel: #1c2230;
   --ink: #f4ecdf;
@@ -45,6 +46,8 @@ body {
   left: 0;
   right: 0;
   z-index: 2;
+  transform: scale(var(--hud-scale));
+  transform-origin: top left;
   padding: calc(12px + env(safe-area-inset-top)) 14px 0;
   display: flex;
   flex-direction: column;
@@ -80,6 +83,8 @@ body {
   bottom: calc(18px + env(safe-area-inset-bottom));
   width: 128px;
   height: 128px;
+  transform: scale(var(--hud-scale));
+  transform-origin: bottom left;
 }
 
 #stick-base {

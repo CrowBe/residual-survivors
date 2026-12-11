@@ -36,8 +36,10 @@ export function kitePolicy(state: SimState, data: GameData): InputFrame {
       moveY = state.player.facingY;
     }
     const fromOrigin = Math.hypot(state.player.x, state.player.y);
-    const edge = data.sim.arenaRadius * data.bot.edgeFraction;
-    if (fromOrigin > edge && fromOrigin > data.sim.epsilon) {
+    const halfW = (data.sim.arena.width / 2) * data.bot.edgeFraction;
+    const halfH = (data.sim.arena.height / 2) * data.bot.edgeFraction;
+    const outside = Math.abs(state.player.x) > halfW || Math.abs(state.player.y) > halfH;
+    if (outside && fromOrigin > data.sim.epsilon) {
       moveX += (-state.player.x / fromOrigin) * data.bot.edgeWeight;
       moveY += (-state.player.y / fromOrigin) * data.bot.edgeWeight;
       const blended = Math.hypot(moveX, moveY);

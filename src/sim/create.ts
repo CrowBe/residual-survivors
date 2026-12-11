@@ -1,6 +1,7 @@
 import type { GameData } from '../data/types';
 import { grantAdverb } from './progression';
-import type { HeldVerb, HostileState, PickupState, SimState } from './types';
+import { buildObstacles } from './terrain';
+import type { HeldVerb, HostileState, ObstacleState, PickupState, SimState } from './types';
 
 export function createState(data: GameData, seed: number, runSeconds = data.run.seconds): SimState {
   const state: SimState = {
@@ -38,8 +39,12 @@ export function createState(data: GameData, seed: number, runSeconds = data.run.
     },
     hostiles: [],
     pickups: [],
+    obstacles: [],
   };
   for (const id of data.adverbs.offered) grantAdverb(state, data, id);
+  const terrain = buildObstacles(data, state.rngState);
+  state.rngState = terrain.rngState;
+  state.obstacles = terrain.obstacles;
   return state;
 }
 
@@ -53,6 +58,10 @@ function copyHostile(hostile: HostileState): HostileState {
 
 function copyPickup(pickup: PickupState): PickupState {
   return { ...pickup };
+}
+
+function copyObstacle(obstacle: ObstacleState): ObstacleState {
+  return { x: obstacle.x, y: obstacle.y, radius: obstacle.radius };
 }
 
 export function cloneState(state: SimState): SimState {
@@ -77,5 +86,6 @@ export function cloneState(state: SimState): SimState {
     },
     hostiles: state.hostiles.map(copyHostile),
     pickups: state.pickups.map(copyPickup),
+    obstacles: state.obstacles.map(copyObstacle),
   };
 }

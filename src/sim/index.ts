@@ -13,6 +13,7 @@ export type {
   InputFrame,
   Phase,
   PickupKind,
+  ObstacleState,
   PickupState,
   PlayerState,
   SimState,

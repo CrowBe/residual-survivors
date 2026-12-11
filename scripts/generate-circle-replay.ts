@@ -6,7 +6,7 @@ const data = loadGameData();
 const circle = data.gates.circle;
 const ticks = circle.runSeconds * data.sim.tickHz;
 const speed = data.player.speed * adverbMultipliers(data, data.adverbs.offered).moveSpeed;
-const radius = data.sim.arenaRadius * circle.radiusFraction;
+const radius = (Math.min(data.sim.arena.width, data.sim.arena.height) / 2) * circle.radiusFraction;
 const omega = speed / radius / data.sim.tickHz;
 const inputs = [];
 for (let tick = 0; tick < ticks; tick += 1) {

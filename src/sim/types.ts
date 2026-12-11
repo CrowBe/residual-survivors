@@ -67,6 +67,13 @@ export interface PickupState {
   amount: number;
 }
 
+/** A rock. Plain data, chosen once in `createState` and never changed by `step`. */
+export interface ObstacleState {
+  x: number;
+  y: number;
+  radius: number;
+}
+
 export interface SimState {
   tick: number;
   seed: number;
@@ -84,6 +91,7 @@ export interface SimState {
   player: PlayerState;
   hostiles: HostileState[];
   pickups: PickupState[];
+  obstacles: ObstacleState[];
 }
 
 export const neutralInput: InputFrame = { moveX: 0, moveY: 0, punch: false };
