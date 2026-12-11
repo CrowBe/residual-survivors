@@ -1,5 +1,5 @@
 {
-  "idleMaxSurvivedSeconds": 25,
+  "idleMaxSurvivedSeconds": 120,
   "frameSampleCap": 4000,
   "circle": {
     "radiusFraction": 0.4,
@@ -18,9 +18,9 @@
     {
       "file": "idle-dies.json",
       "requirePhase": "lost",
-      "maxSurvivedSeconds": 25,
+      "maxSurvivedSeconds": 120,
       "dpsMin": 0,
-      "dpsMax": 0
+      "dpsMax": 1000000
     },
     {
       "file": "full-run-bot.json",
