@@ -1,7 +1,10 @@
 {
   "sim": {
     "tickHz": -5,
-    "arenaRadius": 340,
+    "arena": {
+      "width": 360,
+      "height": 780
+    },
     "pi": 3.141592653589793,
     "tau": 6.283185307179586,
     "epsilon": 0.000001,
@@ -41,7 +44,7 @@
     ]
   },
   "punch": {
-    "damage": 18,
+    "damage": 14,
     "cooldownTicks": 20,
     "range": 58,
     "halfArcRadians": 1.1,
@@ -77,7 +80,7 @@
     "common": {
       "speed": 50,
       "radius": 13,
-      "stability": 36,
+      "stability": 24,
       "contactDamage": 8,
       "materialChance": 0.35
     },
@@ -104,8 +107,9 @@
     "pickupAtCap": "discard",
     "poweredChance": 0.08,
     "maxSpawnPerTick": 4,
-    "placementAttempts": 6,
+    "placementAttempts": 12,
     "spawnInset": 16,
+    "edgeMargin": 28,
     "minPlayerDistance": 80,
     "samples": [
       {
@@ -158,7 +162,7 @@
     "secondsPerMinute": 60
   },
   "gates": {
-    "idleMaxSurvivedSeconds": 75,
+    "idleMaxSurvivedSeconds": 25,
     "frameSampleCap": 4000,
     "circle": {
       "radiusFraction": 0.4,
@@ -171,28 +175,28 @@
         "requirePhase": "won",
         "minSurvivedSeconds": 60,
         "maxSurvivedSeconds": 60,
-        "dpsMin": 14,
-        "dpsMax": 24
+        "dpsMin": 5,
+        "dpsMax": 12
       },
       {
         "file": "idle-dies.json",
         "requirePhase": "lost",
-        "maxSurvivedSeconds": 75,
-        "dpsMin": 16,
-        "dpsMax": 30
+        "maxSurvivedSeconds": 25,
+        "dpsMin": 0,
+        "dpsMax": 0
       },
       {
         "file": "full-run-bot.json",
-        "dpsMin": 34,
-        "dpsMax": 52,
+        "dpsMin": 18,
+        "dpsMax": 36,
         "requiresFullRun": true
       },
       {
         "file": "burn-assumed.json",
-        "dpsMin": 10,
-        "dpsMax": 18,
-        "burnShareMin": 0.22,
-        "burnShareMax": 0.48
+        "dpsMin": 6,
+        "dpsMax": 10,
+        "burnShareMin": 0.4,
+        "burnShareMax": 0.75
       }
     ]
   },
@@ -201,7 +205,7 @@
     "floor": "#1a2230",
     "outside": "#10141c",
     "grid": "#2a3344",
-    "arenaRing": "#3d4a60",
+    "obstacle": "#6e6256",
     "poweredTint": "#ff7a3c",
     "bossTint": "#ffffff",
     "burn": "#ff5a1f",
@@ -210,8 +214,7 @@
     "stabilityHigh": "#8fd16a",
     "stabilityLow": "#e15a4a",
     "stabilityLowFraction": 0.35,
-    "worldScale": 0.5,
-    "cameraLift": 36,
+    "hudScale": 2,
     "maxResolution": 2,
     "spriteScale": 2.4,
     "bobPixels": 1,
@@ -293,5 +296,22 @@
       0.5,
       0.75
     ]
+  },
+  "terrain": {
+    "tile": {
+      "size": 40,
+      "colourA": "#1a2230",
+      "colourB": "#243044"
+    },
+    "obstacles": {
+      "countMin": 3,
+      "countMax": 5,
+      "radiusMin": 18,
+      "radiusMax": 26,
+      "startClearRadius": 120,
+      "spacing": 16,
+      "edgeInset": 24,
+      "placementAttempts": 80
+    }
   }
 }

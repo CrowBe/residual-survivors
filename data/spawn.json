@@ -3,8 +3,9 @@
   "pickupAtCap": "discard",
   "poweredChance": 0.08,
   "maxSpawnPerTick": 4,
-  "placementAttempts": 6,
+  "placementAttempts": 12,
   "spawnInset": 16,
+  "edgeMargin": 28,
   "minPlayerDistance": 80,
   "samples": [
     { "t": 0, "perSecond": 0.4, "count": 1 },

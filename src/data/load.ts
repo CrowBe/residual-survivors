@@ -12,6 +12,7 @@ import render from '../../data/render.json';
 import run from '../../data/run.json';
 import sim from '../../data/sim.json';
 import spawn from '../../data/spawn.json';
+import terrain from '../../data/terrain.json';
 import verb from '../../data/verb.json';
 import view from '../../data/view.json';
 import { GameDataSchema, type GameData } from '../../schemas/game';
@@ -45,5 +46,6 @@ export function loadGameData(): GameData {
     gates,
     view,
     render,
+    terrain,
   });
 }

@@ -5,6 +5,7 @@ import { nextUnit } from './rng';
 import { spawnRateAt } from './spawn-curve';
 import { applyPowerUp, assumeMainVerb, mainVerbTier } from './progression';
 import { combatStats } from './stats';
+import { arenaHalf, separateCircle, steerAround } from './terrain';
 import type { HostileKind, HostileState, InputFrame, PickupState, SimState } from './types';
 
 function takeId(state: SimState): number {
@@ -19,28 +20,55 @@ function roll(state: SimState, data: GameData): number {
   return next.value;
 }
 
-function clampToArena(x: number, y: number, radius: number, data: GameData): { x: number; y: number } {
-  const limit = data.sim.arenaRadius - radius;
-  const dist = Math.hypot(x, y);
-  if (dist > limit && dist > data.sim.epsilon) {
-    const scale = limit / dist;
-    return { x: x * scale, y: y * scale };
+function clampPlayer(x: number, y: number, radius: number, data: GameData): { x: number; y: number } {
+  const { halfWidth, halfHeight } = arenaHalf(data);
+  const maxX = halfWidth - radius;
+  const maxY = halfHeight - radius;
+  let cx = x;
+  let cy = y;
+  if (cx > maxX) cx = maxX;
+  if (cx < -maxX) cx = -maxX;
+  if (cy > maxY) cy = maxY;
+  if (cy < -maxY) cy = -maxY;
+  return { x: cx, y: cy };
+}
+
+function offEdgePoint(state: SimState, data: GameData, radius: number, side: number): { x: number; y: number } {
+  const { halfWidth, halfHeight } = arenaHalf(data);
+  const gate = roll(state, data);
+  const sample = roll(state, data);
+  const sign = gate > sample ? 1 : -1;
+  const gap = Math.max(roll(state, data), data.sim.epsilon) * data.spawn.edgeMargin;
+  const outward = radius + gap;
+  const pair = 1 + 1;
+  const horizontal = side < pair;
+  const span = horizontal ? halfHeight : halfWidth;
+  const along = sign * sample * span;
+  const positive = side % pair === 1;
+  if (horizontal) {
+    const x = positive ? halfWidth + outward : -halfWidth - outward;
+    return { x, y: along };
   }
-  return { x, y };
+  const y = positive ? halfHeight + outward : -halfHeight - outward;
+  return { x: along, y };
 }
 
 function placeHostile(state: SimState, data: GameData, radius: number): { x: number; y: number } | null {
+  const sides = 1 + 1 + 1 + 1;
   let attempt = 0;
   while (attempt < data.spawn.placementAttempts) {
     attempt += 1;
-    const angle = roll(state, data) * data.sim.tau;
-    const reach = data.sim.arenaRadius - radius - data.spawn.spawnInset;
-    const x = Math.cos(angle) * reach;
-    const y = Math.sin(angle) * reach;
-    const dist = Math.hypot(x - state.player.x, y - state.player.y);
-    if (dist >= data.spawn.minPlayerDistance) return { x, y };
+    const side = Math.floor(roll(state, data) * sides);
+    const at = offEdgePoint(state, data, radius, side);
+    const dist = Math.hypot(at.x - state.player.x, at.y - state.player.y);
+    if (dist >= data.spawn.minPlayerDistance) return at;
   }
   return null;
+}
+
+function fallbackOffEdge(data: GameData, radius: number): { x: number; y: number } {
+  const { halfWidth } = arenaHalf(data);
+  return { x: halfWidth + radius + data.spawn.edgeMargin, y: 0 };
 }
 
 function makeHostile(
@@ -127,10 +155,7 @@ function makeRoomForBoss(state: SimState, data: GameData): boolean {
 function spawnBoss(state: SimState, data: GameData): void {
   if (!makeRoomForBoss(state, data)) return;
   const radius = data.enemies.boss.radius;
-  const at = placeHostile(state, data, radius) ?? {
-    x: data.sim.arenaRadius - radius - data.spawn.spawnInset,
-    y: 0,
-  };
+  const at = placeHostile(state, data, radius) ?? fallbackOffEdge(data, radius);
   state.hostiles.push(makeHostile(state, 'boss', data.enemies.boss, at));
   state.bossSpawnTicks.push(state.tick);
 }
@@ -179,31 +204,49 @@ function movePlayer(state: SimState, input: InputFrame, data: GameData): void {
   state.player.vy = moveY * stats.moveSpeed;
   state.player.x += state.player.vx / data.sim.tickHz;
   state.player.y += state.player.vy / data.sim.tickHz;
-  const clamped = clampToArena(state.player.x, state.player.y, state.player.radius, data);
-  state.player.x = clamped.x;
-  state.player.y = clamped.y;
+  let px = state.player.x;
+  let py = state.player.y;
+  let pass = 0;
+  while (pass < 1 + 1) {
+    pass += 1;
+    const freed = separateCircle(px, py, state.player.radius, state.obstacles, 1, data.sim.epsilon);
+    const clamped = clampPlayer(freed.x, freed.y, state.player.radius, data);
+    px = clamped.x;
+    py = clamped.y;
+  }
+  state.player.x = px;
+  state.player.y = py;
 }
 
 function moveHostiles(state: SimState, data: GameData): void {
   for (const hostile of state.hostiles) {
-    const dx = state.player.x - hostile.x;
-    const dy = state.player.y - hostile.y;
-    const dist = Math.hypot(dx, dy);
-    let dirX = 0;
-    let dirY = 0;
-    if (dist > data.sim.epsilon) {
-      dirX = dx / dist;
-      dirY = dy / dist;
-    }
-    hostile.vx = dirX * hostile.speed + hostile.knockVx;
-    hostile.vy = dirY * hostile.speed + hostile.knockVy;
+    const stepDist = hostile.speed / data.sim.tickHz;
+    const dir = steerAround(
+      hostile.x,
+      hostile.y,
+      state.player.x,
+      state.player.y,
+      hostile.radius,
+      state.obstacles,
+      stepDist,
+      data.sim.epsilon,
+    );
+    hostile.vx = dir.x * hostile.speed + hostile.knockVx;
+    hostile.vy = dir.y * hostile.speed + hostile.knockVy;
     hostile.x += hostile.vx / data.sim.tickHz;
     hostile.y += hostile.vy / data.sim.tickHz;
     hostile.knockVx *= data.punch.knockbackDecay;
     hostile.knockVy *= data.punch.knockbackDecay;
-    const clamped = clampToArena(hostile.x, hostile.y, hostile.radius, data);
-    hostile.x = clamped.x;
-    hostile.y = clamped.y;
+    const freed = separateCircle(
+      hostile.x,
+      hostile.y,
+      hostile.radius,
+      state.obstacles,
+      1,
+      data.sim.epsilon,
+    );
+    hostile.x = freed.x;
+    hostile.y = freed.y;
   }
 }
 

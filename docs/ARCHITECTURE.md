@@ -15,12 +15,14 @@ SimState     ->  Pixi view, HUD
 
 The tick length is `1 / data.sim.tickHz` seconds (60 Hz). A run lasts `runSeconds * tickHz` ticks. The browser reads `data.run.seconds`. `?runSeconds=` and `createState(data, seed, runSeconds)` override it for tests and replays.
 
+The arena is an axis-aligned rectangle centred on the origin, `data.sim.arena.width` by `data.sim.arena.height`. The player circle is clamped inside it. Hostiles are not. `createState` rolls `SimState.obstacles` from `data/terrain.json` and the seed: a count and radii inside the configured bounds, each circle inset from the rectangle, clear of the start, and separated from the others. `step` never changes those rocks. Movement that would overlap a rock is pushed out along the surface. A hostile whose next step would enter a rock takes a free tangent toward the player, so a rock in the way does not stop the chase.
+
 Order inside a tick:
 
 1. Advance `tick`. Stop once `tick` passes the run length. A finished run does not move.
 2. While the Residual is still playing, count down invulnerability.
-3. Move the player from the input vector, or clear their velocity. Hostiles chase, then knockback decays.
-4. Spawn a scheduled boss, then common Residuals from the spawn curve.
+3. Move the player from the input vector, or clear their velocity, then separate them from rocks and clamp them to the rectangle. Hostiles steer toward the player, add any leftover knockback to that step, decay the knockback, then separate from rocks. They are not pulled back inside the rectangle.
+4. Spawn a scheduled boss, then common Residuals from the spawn curve. Every hostile is created just outside the rectangle, within `spawn.edgeMargin` of an edge, on a side chosen by the seeded RNG.
 5. Count down the visible punch swing, then punch when the cooldown is ready. `input.punch` is not read. A punch that connects sets the cooldown and the swing timer from data.
 6. Pulse BURN when it is held and ready.
 7. Resolve Destabilisation, drops and Assumption.
@@ -31,7 +33,9 @@ After Destabilisation, further calls to `step` still advance the clock, spawns a
 
 Punch hits a hostile when that hostile's circle intersects the filled arc. `punchGeometry` is the wedge: the Residual's centre, unit facing, and the range and half-arc after held Adverb multipliers. `circleIntersectsArc` is the intersection, and touching the boundary counts. The same geometry is what the view fills. Knockback is an impulse applied after movement, so it shows on the next tick. Contact Impact lands only when the distance between centres is strictly less than the sum of the two radii, using those same radii. BURN hits every hostile inside its radius. Held Adverbs multiply together onto move speed, punch damage, punch range, punch arc, punch knockback and Verb damage. VIOLENTLY also carries the punch tint. The main Verb reads its current tier from `data/verb.json`. A power-up advances that tier when a later tier exists, and otherwise adds a stack to the current tier's damage and radius. See `docs/PROGRESSION.md`.
 
-The view reads `punchWedge`, `facingIndicator` and `punchSwingTicksRemaining`. The swing is the full wedge for `punch.swingVisualTicks`, fading as those ticks run out. The facing indicator is the same wedge scaled by `punch.facingIndicatorScale`, drawn whenever a run is on screen. `?debug=1` also strokes `hitboxShapes`: the player circle, each hostile circle, and the punch arc.
+The camera does not follow the Residual. `computeLayout` contain-fits the whole rectangle in the viewport and centres it; leftover viewport is the plain background, and hostiles whose circles miss the rectangle are not drawn. The ground is a checkerboard of `terrain.tile` colours. Rocks are filled from `view.obstacle`. `data.view.hudScale` is written to the CSS variable `--hud-scale`.
+
+The view reads `punchWedge`, `facingIndicator` and `punchSwingTicksRemaining`. The swing is the full wedge for `punch.swingVisualTicks`, fading as those ticks run out. The facing indicator is the same wedge scaled by `punch.facingIndicatorScale`, drawn whenever a run is on screen. `?debug=1` also strokes `hitboxShapes`: the player circle, each hostile circle, the punch arc, the obstacle circles, and the arena rectangle.
 
 A common Residual rolls the seeded RNG for a Material drop. A powered-up Residual always drops a power-up. A boss grants BURN by Assumption the first time, and spends any banked power-ups onto that Verb. A later boss grants one power-up instead. A power-up pickup is banked when no Verb is held.
 
